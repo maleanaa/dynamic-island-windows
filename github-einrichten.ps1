@@ -30,7 +30,7 @@ if ($LASTEXITCODE -ne 0) {
     $ErrorActionPreference = $prev
     if ($LASTEXITCODE -ne 0) { throw "gh auth login fehlgeschlagen" }
 }
-$login = (cmd /c "gh api user --jq .login 2>nul").Trim()
+$login = (cmd /c "gh api user --jq .login 2>nul" | Out-String).Trim()
 if (-not $login) { throw "Konnte GitHub-Benutzernamen nicht ermitteln" }
 Write-Host "   Angemeldet als: $login" -ForegroundColor DarkGray
 
@@ -68,7 +68,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 # ------------------------------------------------------------ Remote + Push
-$remote = (cmd /c "git remote get-url origin 2>nul").Trim()
+$remote = (cmd /c "git remote get-url origin 2>nul" | Out-String).Trim()
 if (-not $remote) {
     Say "Repository '$repo' auf GitHub anlegen (public - noetig fuer Updates)"
     cmd /c "gh repo create $repo --public --source=. --remote=origin --push 2>&1"

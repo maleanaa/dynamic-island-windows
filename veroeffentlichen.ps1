@@ -15,9 +15,9 @@ function Warn($t) { Write-Host "!!  $t" -ForegroundColor Yellow }
 # ------------------------------------------------------------ gh + Repo
 $env:Path = [Environment]::GetEnvironmentVariable("Path", "User") + ";" + [Environment]::GetEnvironmentVariable("Path", "Machine")
 if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw "gh fehlt - zuerst 'github-einrichten.bat' ausfuehren" }
-$remote = (cmd /c "git remote get-url origin 2>nul").Trim()
+$remote = (cmd /c "git remote get-url origin 2>nul" | Out-String).Trim()
 if (-not $remote) { throw "Kein Git-Remote - zuerst 'github-einrichten.bat' ausfuehren" }
-$repoInfo = (cmd /c "gh repo view --json nameWithOwner --jq .nameWithOwner 2>nul").Trim()
+$repoInfo = (cmd /c "gh repo view --json nameWithOwner --jq .nameWithOwner 2>nul" | Out-String).Trim()
 if (-not $repoInfo) { throw "Konnte Repo-Name nicht ermitteln (gh auth?)" }
 $repo = $repoInfo
 
@@ -44,7 +44,7 @@ Say "Aenderungen committen und Tag setzen"
 cmd /c "git add -A >nul 2>&1"
 cmd /c "git diff --cached --quiet >nul 2>&1"
 if ($LASTEXITCODE -ne 0) {
-    $login = (cmd /c "gh api user --jq .login 2>nul").Trim()
+    $login = (cmd /c "gh api user --jq .login 2>nul" | Out-String).Trim()
     cmd /c "git -c user.name=$login -c user.email=$login@users.noreply.github.com commit -m `"Release v$Version`" >nul 2>&1"
     if ($LASTEXITCODE -ne 0) { throw "git commit fehlgeschlagen" }
 }
