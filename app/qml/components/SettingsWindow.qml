@@ -16,14 +16,31 @@ Window {
     color: sw.bg
 
     readonly property var cfg: islandSettings.data
-    readonly property bool light: cfg.theme === "light"
+    // Design des Fensters folgt dem aktuellen Island-Design: Akzent aus der Design-Spec
+    // (stabil, ohne Cover-Flackern), Helligkeit aus der Design-Schriftfarbe.
+    readonly property var dsBase: Designs.get(sw.cfg.design || "nothing")
+    readonly property bool nothing: dsBase.key === "nothing"
+    readonly property bool light: nothing ? sw.cfg.theme === "light" : Designs.lum(dsBase.fg) > 0.4
     readonly property color bg: light ? "#F2F2F2" : "#000000"
     readonly property color fg: light ? "#0A0A0A" : "#FFFFFF"
     readonly property color fg2: light ? "#5C5C5C" : "#9A9A9A"
     readonly property color line: light ? "#D4D4D4" : "#222222"
     readonly property color dim: light ? "#D0D0D0" : "#262626"
-    readonly property color red: cfg.accent || "#D71921"
+    readonly property color red: {
+        var a = sw.dsBase.accent || ""
+        if (a === "" || a === "dynamic") {
+            a = (sw.dsBase.flow && sw.dsBase.flow.length) ? sw.dsBase.flow[0]
+                : (sw.cfg.accent ? sw.cfg.accent : "#D71921")
+        }
+        return a
+    }
+    readonly property color danger: light ? "#C62828" : "#ff453a"
     readonly property string mono: host ? host.mono : "Consolas"
+    readonly property string uiFont: host ? host.uiFont : ""
+    readonly property string ver: {
+        var s = updater.state
+        return s && s.current ? "v" + s.current : ""
+    }
     property bool run: false
 
     function open() {
@@ -86,15 +103,48 @@ Window {
             // ------------------------------------------------ Kopf
             Item {
                 width: parent.width
-                height: 70
+                height: 84
                 opacity: sw.run ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: 400 } }
-                DotText { y: 4; text: "ISLAND"; dot: 4.2; color: sw.fg }
+                Rectangle {
+                    width: 30; height: 3; radius: 1.5
+                    color: sw.red
+                    anchors.top: parent.top
+                }
+                Text {
+                    x: 0; y: 16
+                    text: "Dynamic Island"
+                    color: sw.fg
+                    font.family: sw.uiFont !== "" ? sw.uiFont : sw.mono
+                    font.pixelSize: 25
+                    font.weight: Font.Bold
+                }
                 Row {
-                    y: 48
+                    y: 54
                     spacing: 8
-                    Rectangle { width: 6; height: 6; radius: 3; color: sw.red; anchors.verticalCenter: parent.verticalCenter }
-                    NLabel { mono: sw.mono; text: "Dynamic Island  ·  Windows"; color: sw.fg2 }
+                    Rectangle {
+                        width: verTxt.implicitWidth + 18
+                        height: 20
+                        radius: 10
+                        color: Qt.rgba(sw.red.r, sw.red.g, sw.red.b, 0.13)
+                        border.width: 1
+                        border.color: Qt.rgba(sw.red.r, sw.red.g, sw.red.b, 0.35)
+                        NLabel {
+                            id: verTxt
+                            anchors.centerIn: parent
+                            mono: sw.mono
+                            text: sw.ver !== "" ? sw.ver : "dev"
+                            color: sw.red
+                            font.pixelSize: 9
+                        }
+                    }
+                    NLabel {
+                        anchors.verticalCenter: parent.verticalCenter
+                        mono: sw.mono
+                        text: "Windows  ·  " + (sw.dsBase.name || "")
+                        color: sw.fg2
+                        font.pixelSize: 10
+                    }
                 }
             }
 
@@ -264,7 +314,7 @@ Window {
                             anchors.right: parent.right; anchors.rightMargin: 78
                             anchors.verticalCenter: parent.verticalCenter
                             width: 70; text: "Löschen"; kind: "danger"
-                            mono: sw.mono; fg: sw.fg; bg: sw.bg; line: sw.line; accent: sw.red
+                            mono: sw.mono; fg: sw.fg; bg: sw.bg; line: sw.line; accent: sw.danger
                             onClicked: sw.deleteProfile(modelData)
                         }
                     }
@@ -579,12 +629,12 @@ Window {
                         anchors.verticalCenter: parent.verticalCenter
                         name: "untis"
                         size: 16
-                        color: untisCard.failed ? sw.red : sw.fg
+                        color: untisCard.failed ? sw.danger : sw.fg
                     }
                     Rectangle {
                         width: 8; height: 8; radius: 4
                         anchors.verticalCenter: parent.verticalCenter
-                        color: !untisCard.connected ? sw.fg2 : untisCard.failed ? sw.red
+                        color: !untisCard.connected ? sw.fg2 : untisCard.failed ? sw.danger
                                : (untisCard.ust.ok ? "#3DDC84" : "#FFC800")
                         Behavior on color { ColorAnimation { duration: 300 } }
                     }
@@ -594,7 +644,7 @@ Window {
                         text: !untisCard.connected ? "Nicht verbunden"
                               : untisCard.failed ? "Anmeldung fehlgeschlagen"
                               : (untisCard.ust.ok ? "Verbunden" : "Verbunden  ·  keine Daten")
-                        color: untisCard.failed ? sw.red : sw.fg
+                        color: untisCard.failed ? sw.danger : sw.fg
                     }
                 }
                 NLabel {
@@ -611,7 +661,7 @@ Window {
                     width: parent.width
                     visible: (untisCard.ust.status || "") !== ""
                     text: untisCard.ust.status || ""
-                    color: untisCard.failed ? sw.red : sw.fg2
+                    color: untisCard.failed ? sw.danger : sw.fg2
                     wrapMode: Text.WordWrap
                     font.pixelSize: 11
                     textFormat: Text.PlainText
@@ -703,7 +753,7 @@ Window {
                     NButton {
                         visible: untisCard.connected && !untisCard.edit
                         kind: "danger"; text: "Trennen"
-                        mono: sw.mono; fg: sw.fg; bg: sw.bg; line: sw.line; accent: sw.red
+                        mono: sw.mono; fg: sw.fg; bg: sw.bg; line: sw.line; accent: sw.danger
                         onClicked: untis.disconnectAccount()
                     }
                 }
@@ -775,7 +825,7 @@ Window {
                     radius: 18
                     color: spotify.state.connected ? "transparent" : (spTap.pressed ? Qt.darker(sw.fg, 1.3) : sw.fg)
                     border.width: 1
-                    border.color: spotify.state.connected ? sw.red : sw.fg
+                    border.color: spotify.state.connected ? sw.danger : sw.fg
                     scale: spTap.pressed ? 0.95 : 1
                     Behavior on scale { SpringAnimation { spring: 6; damping: 0.3 } }
                     NLabel {
@@ -783,7 +833,7 @@ Window {
                         anchors.centerIn: parent
                         mono: sw.mono
                         text: spotify.state.connected ? "Trennen" : "Mit Spotify verbinden"
-                        color: spotify.state.connected ? sw.red : sw.bg
+                        color: spotify.state.connected ? sw.danger : sw.bg
                     }
                     HoverHandler { cursorShape: Qt.PointingHandCursor }
                     TapHandler {
@@ -910,16 +960,16 @@ Window {
                 width: parent.width
                 height: 46
                 radius: 23
-                color: qTap.pressed ? sw.red : "transparent"
+                color: qTap.pressed ? sw.danger : "transparent"
                 border.width: 1
-                border.color: sw.red
+                border.color: sw.danger
                 opacity: sw.run ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: 500 } }
                 Row {
                     anchors.centerIn: parent
                     spacing: 10
-                    DotIcon { name: "power"; size: 14; color: qTap.pressed ? "white" : sw.red; anchors.verticalCenter: parent.verticalCenter }
-                    NLabel { mono: sw.mono; text: "Beenden"; color: qTap.pressed ? "white" : sw.red; anchors.verticalCenter: parent.verticalCenter }
+                    DotIcon { name: "power"; size: 14; color: qTap.pressed ? "white" : sw.danger; anchors.verticalCenter: parent.verticalCenter }
+                    NLabel { mono: sw.mono; text: "Beenden"; color: qTap.pressed ? "white" : sw.danger; anchors.verticalCenter: parent.verticalCenter }
                 }
                 HoverHandler { cursorShape: Qt.PointingHandCursor }
                 TapHandler { id: qTap; onTapped: Qt.quit() }

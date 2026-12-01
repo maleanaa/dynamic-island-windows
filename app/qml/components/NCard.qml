@@ -1,6 +1,7 @@
 import QtQuick
+import "Designs.js" as Designs
 
-// Einstellungs-Abschnitt im Nothing-Stil: roter Punkt + Monospace-Titel, feine Umrandung
+// Einstellungs-Abschnitt: Akzent-Punkt + Monospace-Titel, feine Umrandung, dezente Fläche
 Rectangle {
     id: card
     property string title: ""
@@ -15,8 +16,9 @@ Rectangle {
 
     width: parent ? parent.width : 400
     height: col.implicitHeight + 58
-    radius: 22
-    color: "transparent"
+    radius: 20
+    // Fläche passend zum Thema: dunkles Theme -> leichter Schleier, helles -> fast weiß
+    color: Designs.lum(card.fg) > 0.4 ? Qt.rgba(1, 1, 1, 0.05) : Qt.rgba(1, 1, 1, 0.72)
     border.width: 1
     border.color: card.line
     transform: Translate { y: card.ty }

@@ -1,6 +1,6 @@
 import QtQuick
 
-// System (Windows): CPU / RAM / Akku als Punkt-Ringe, Netzwerk, KDE Connect
+// System (Windows): CPU / RAM / Akku als Punkt-Ringe, Netzwerk, Phone Link (Link to Windows)
 Item {
     id: page
     property var host
@@ -90,28 +90,32 @@ Item {
         NLabel {
             width: parent.width
             mono: page.host.mono
-            text: page.st.phone && page.st.phone.available ? page.st.phone.name : "KDE Connect: kein Gerät"
+            text: page.st.phone && page.st.phone.available
+                  ? "Phone Link  ·  Link to Windows"
+                  : "Phone Link nicht erkannt"
             color: page.st.phone && page.st.phone.available ? page.host.fg : page.host.fg3
             elide: Text.ElideRight
         }
-        Row {
-            spacing: 8
-            visible: page.st.phone && page.st.phone.available
-            Repeater {
-                model: [{ t: "Ping", f: "ping" }]
-                Rectangle {
-                    required property var modelData
-                    width: lbl.implicitWidth + 22
-                    height: 24
-                    radius: 12
-                    color: tp.pressed ? page.host.fg : "transparent"
-                    border.width: 1
-                    border.color: hv.hovered ? page.host.fg : page.host.line
-                    NLabel { id: lbl; anchors.centerIn: parent; mono: page.host.mono; text: modelData.t; color: tp.pressed ? page.host.bg : page.host.fg }
-                    HoverHandler { id: hv; cursorShape: Qt.PointingHandCursor }
-                    TapHandler { id: tp; onTapped: sysinfo.ping() }
-                }
-            }
+        NLabel {
+            width: parent.width
+            mono: page.host.mono
+            font.pixelSize: 9
+            visible: !(page.st.phone && page.st.phone.available)
+            wrapMode: Text.WordWrap
+            text: "Installiere die App „Phone Link“ (ehemals Your Phone) aus dem Microsoft Store "
+                + "und verknüpfe dort dein Android- oder iPhone-Gerät."
+            color: page.host.fg3
+        }
+        Rectangle {
+            width: plLbl.implicitWidth + 22
+            height: 24
+            radius: 12
+            color: plTap.pressed ? page.host.fg : "transparent"
+            border.width: 1
+            border.color: plHv.hovered ? page.host.fg : page.host.line
+            NLabel { id: plLbl; anchors.centerIn: parent; mono: page.host.mono; text: "Öffnen"; color: plTap.pressed ? page.host.bg : page.host.fg }
+            HoverHandler { id: plHv; cursorShape: Qt.PointingHandCursor }
+            TapHandler { id: plTap; onTapped: sysinfo.openPhone() }
         }
     }
 }

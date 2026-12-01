@@ -17,6 +17,11 @@ Item {
     readonly property real navH: lay === "bottomnav" ? 58 : 0
     readonly property real headY: lay === "bigtitle" ? 14 : (lay === "window" ? 44 : 18)
     readonly property real headH: lay === "bigtitle" ? 84 : 40
+    // installierte Version (Updater-State) – in den Headern als „vX.Y.Z" sichtbar
+    readonly property string ver: {
+        var s = updater.state
+        return s && s.current ? "v" + s.current : ""
+    }
 
     // ============================================================ Kopf: Layout "top"
     Item {
@@ -58,6 +63,13 @@ Item {
                 text: view.host.now.toLocaleDateString(Qt.locale(), "ddd  d MMM")
                 color: view.host.fg3
                 font.pixelSize: 9
+            }
+            NLabel {
+                mono: view.host.mono
+                text: view.ver
+                color: view.host.fg3
+                font.pixelSize: 8
+                opacity: 0.7
             }
         }
 
@@ -271,6 +283,14 @@ Item {
                 color: view.host.fg3
                 font.pixelSize: 10
             }
+            NLabel {
+                anchors.right: parent.right
+                mono: view.host.mono
+                text: view.ver
+                color: view.host.fg3
+                font.pixelSize: 8
+                opacity: 0.7
+            }
         }
     }
 
@@ -307,6 +327,14 @@ Item {
             font.pixelSize: 12
             font.weight: Font.DemiBold
             font.family: view.host.uiFont
+        }
+        NLabel {
+            y: 62
+            mono: view.host.mono
+            text: view.ver
+            color: view.host.fg3
+            font.pixelSize: 9
+            opacity: 0.7
         }
         Row {
             y: 58

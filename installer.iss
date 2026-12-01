@@ -3,7 +3,7 @@
 
 #define AppName      "Dynamic Island"
 #define AppExe       "DynamicIsland.exe"
-#define AppVersion   "1.4.0"
+#define AppVersion   "1.5.0"
 #define AppPublisher "Dynamic Island"
 
 [Setup]

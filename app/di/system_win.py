@@ -1,25 +1,26 @@
-"""System-Tab (Windows): CPU, RAM, Akku, Netzwerk (psutil) + KDE Connect (kdeconnect-cli, optional)."""
+"""System-Tab (Windows): CPU, RAM, Akku, Netzwerk (psutil) + Phone Link (Link to Windows)."""
 import os
-import shutil
-import subprocess
 import time
+import winreg
 
-from PySide6.QtCore import QObject, Property, QProcess, QTimer, Signal, Slot
+from PySide6.QtCore import QObject, Property, QTimer, Signal, Slot
 
-KDE_CLI_PATHS = [
-    r"C:\Program Files\KDE Connect\bin\kdeconnect-cli.exe",
-    os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "KDE Connect", "bin", "kdeconnect-cli.exe"),
-]
+PHONE_NAME = "Phone Link"
 
 
-def _find_kde_cli():
-    p = shutil.which("kdeconnect-cli")
-    if p:
-        return p
-    for c in KDE_CLI_PATHS:
-        if os.path.exists(c):
-            return c
-    return ""
+def _phone_link_available():
+    """Link to Windows (Phone Link) installiert? Erkennt das ms-phone-Protokoll."""
+    for root in (winreg.HKEY_CLASSES_ROOT, winreg.HKEY_CURRENT_USER):
+        try:
+            with winreg.OpenKey(root, r"Software\Classes\ms-phone"):
+                return True
+        except OSError:
+            pass
+    try:
+        with winreg.OpenKey(winreg.HKEY_CLASSES_ROOT, "ms-phone"):
+            return True
+    except OSError:
+        return False
 
 
 class SystemInfo(QObject):
@@ -28,7 +29,7 @@ class SystemInfo(QObject):
     def __init__(self, parent=None):
         super().__init__(parent)
         self._state = {"cpu": 0, "ram": 0, "ramUsed": 0, "ramTotal": 0, "battery": -1, "plugged": False,
-                       "down": 0, "up": 0, "phone": {"available": False, "name": "", "id": ""}}
+                       "down": 0, "up": 0, "phone": {"available": False, "name": PHONE_NAME}}
         try:
             import psutil
             self.psutil = psutil
@@ -38,13 +39,12 @@ class SystemInfo(QObject):
         except Exception as e:
             print("[system] psutil fehlt:", e)
             self.psutil = None
-        self.kde = _find_kde_cli()
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.timer.start(2000)
         self.phone_timer = QTimer(self)
         self.phone_timer.timeout.connect(self.poll_phone)
-        self.phone_timer.start(10000)
+        self.phone_timer.start(30000)
         QTimer.singleShot(500, self.poll)
         QTimer.singleShot(800, self.poll_phone)
 
@@ -81,35 +81,17 @@ class SystemInfo(QObject):
 
     @Slot()
     def poll_phone(self):
-        if not self.kde:
-            return
-        p = QProcess(self)
-
-        def done(*_):
-            out = bytes(p.readAllStandardOutput()).decode("utf-8", "replace").strip().splitlines()
-            p.deleteLater()
-            phone = {"available": False, "name": "", "id": ""}
-            for line in out:
-                parts = line.strip().split(" ", 1)
-                if len(parts) == 2:
-                    phone = {"available": True, "id": parts[0], "name": parts[1]}
-                    break
-            st = dict(self._state)
-            st["phone"] = phone
-            self._state = st
-            self.stateChanged.emit()
-
-        p.finished.connect(done)
-        p.start(self.kde, ["-a", "--id-name-only"])
+        phone = {"available": _phone_link_available(), "name": PHONE_NAME}
+        st = dict(self._state)
+        st["phone"] = phone
+        self._state = st
+        self.stateChanged.emit()
 
     @Slot()
-    def ring(self):
-        ph = self._state.get("phone", {})
-        if self.kde and ph.get("id"):
-            QProcess.startDetached(self.kde, ["-d", ph["id"], "--ring"])
-
-    @Slot()
-    def ping(self):
-        ph = self._state.get("phone", {})
-        if self.kde and ph.get("id"):
-            QProcess.startDetached(self.kde, ["-d", ph["id"], "--ping-msg", "Hallo von der Dynamic Island"])
+    def openPhone(self):
+        """Phone Link (Link to Windows) öffnen."""
+        try:
+            if os.name == "nt":
+                os.startfile("ms-phone:")
+        except Exception as e:
+            print("[system] Phone Link konnte nicht geöffnet werden:", e)
