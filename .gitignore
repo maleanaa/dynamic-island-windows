@@ -1,0 +1,14 @@
+# Build-Artefakte
+dist/
+build/
+__pycache__/
+*.pyc
+.venv/
+
+# Schriften werden vom Installer/Build geladen (app/fonts)
+app/fonts/
+
+# Lokale Tool-Dateien
+*.log
+.DS_Store
+Thumbs.db
