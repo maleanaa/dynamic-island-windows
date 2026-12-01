@@ -73,15 +73,46 @@ Item {
         }
     }
 
-    // ------------------------------------------------------------ Clay: Licht oben, Schatten unten
-    Rectangle {
+    // ------------------------------------------------------------ Clay: Knete mit wanderndem Licht
+    Item {
         anchors.fill: parent
         visible: fx.kind === "clay"
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.42) }
-            GradientStop { position: 0.38; color: Qt.rgba(1, 1, 1, 0.0) }
-            GradientStop { position: 0.72; color: Qt.rgba(0, 0, 0, 0.0) }
-            GradientStop { position: 1.0; color: Qt.rgba(0.2, 0.1, 0.45, 0.22) }
+
+        // Grund: Licht von oben, weicher Schatten unten (wie eine Knetefläche)
+        Rectangle {
+            anchors.fill: parent
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.42) }
+                GradientStop { position: 0.38; color: Qt.rgba(1, 1, 1, 0.0) }
+                GradientStop { position: 0.72; color: Qt.rgba(0, 0, 0, 0.0) }
+                GradientStop { position: 1.0; color: Qt.rgba(0.2, 0.1, 0.45, 0.22) }
+            }
+        }
+
+        // Zwei weiche Lichtkissen, die langsam diagonal über die Fläche ziehen.
+        // ihre Helligkeit atmet zusätzlich leise mit dem Audio-Pegel (fx.pulse/level)
+        Repeater {
+            model: 2
+            delegate: Rectangle {
+                id: blob
+                required property int index
+                property real t: 0
+                width: fx.width * (index === 0 ? 1.2 : 0.85)
+                height: fx.height * 2.6
+                radius: width / 2
+                color: "#ffffff"
+                opacity: (index === 0 ? 0.10 : 0.07)
+                         + (fx.pulse ? fx.level * (index === 0 ? 0.10 : 0.06) : 0)
+                rotation: 22
+                x: -width * 0.8 + t * (fx.width * 2.0)
+                y: -fx.height * 0.8 + t * (fx.height * 0.5)
+                SequentialAnimation on t {
+                    loops: Animation.Infinite
+                    running: fx.running && fx.visible
+                    NumberAnimation { from: 0; to: 1; duration: index === 0 ? 11500 : 15000; easing.type: Easing.InOutSine }
+                    NumberAnimation { from: 1; to: 0; duration: index === 0 ? 11500 : 15000; easing.type: Easing.InOutSine }
+                }
+            }
         }
     }
 

@@ -410,6 +410,11 @@ Window {
                 id: islandHover
                 onHoveredChanged: if (hovered && win.ds.squish) squishAnim.restart()
             }
+            // Clay: beim Aufklappen einmal durchkneten
+            Connections {
+                target: win
+                function onExpandedChanged() { if (win.expanded && win.ds.squish) squishAnim.restart() }
+            }
             TapHandler { acceptedButtons: Qt.LeftButton; enabled: !win.expanded; onTapped: win.expand() }
             TapHandler { acceptedButtons: Qt.RightButton; onTapped: win.openSettings() }
             WheelHandler {
