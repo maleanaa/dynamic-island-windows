@@ -19,11 +19,13 @@ from PySide6.QtCore import QObject, Property, QTimer, Signal, Slot
 
 from .settings import CONFIG_DIR
 
-APP_VERSION = "1.2.1"
+APP_VERSION = "1.3.0"
 DEFAULT_REPO = "maleanaa/dynamic-island-windows"
 UA = {"User-Agent": "dynamic-island-windows/1.0", "Accept": "application/vnd.github+json"}
 REPO_RE = re.compile(r"^(?:https?://github\.com/)?([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?/?$")
 LAST_FILE = os.path.join(CONFIG_DIR, "update.json")
+LOG_FILE = os.path.join(CONFIG_DIR, "update.log")
+LOG_MAX = 256 * 1024
 
 
 def _repo_name(raw):
@@ -62,6 +64,7 @@ class Updater(QObject):
         self._last_notified = ""
         self._last_check = 0.0
         self._auto_applied = ""
+        self._retry_armed = False
         self._repo_key = None
         self._load_last()
         self._incoming.connect(self._on_incoming)
@@ -70,9 +73,10 @@ class Updater(QObject):
 
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.check)
-        self.timer.start(6 * 60 * 60 * 1000)
+        self.timer.start(60 * 60 * 1000)
         QTimer.singleShot(20000, self.check)
         self._refresh_config()
+        self._log(f"Updater gestartet (Version {APP_VERSION}, Repo {self._repo() or '-'})")
 
     # ---------------------------------------------------------------- state
     def _get_state(self):
@@ -90,6 +94,19 @@ class Updater(QObject):
         except Exception:
             repo = ""
         return repo or DEFAULT_REPO
+
+    def _log(self, msg):
+        try:
+            os.makedirs(CONFIG_DIR, exist_ok=True)
+            if os.path.exists(LOG_FILE) and os.path.getsize(LOG_FILE) > LOG_MAX:
+                with open(LOG_FILE, encoding="utf-8", errors="replace") as f:
+                    tail = f.readlines()[-200:]
+                with open(LOG_FILE, "w", encoding="utf-8") as f:
+                    f.writelines(tail)
+            with open(LOG_FILE, "a", encoding="utf-8") as f:
+                f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + str(msg) + "\n")
+        except Exception:
+            pass
 
     def _auto(self):
         try:
@@ -163,7 +180,9 @@ class Updater(QObject):
                 "_notify": newer and self._last_notified != tag,
                 "_version": tag,
             })
+            self._log(f"Check {repo}: {tag or '-'} (asset={asset or '-'}), installiert={APP_VERSION}, neuer={newer}")
         except Exception as e:
+            self._log(f"Check {repo} fehlgeschlagen: {e}")
             st.update({"checking": False, "status": f"Update-Check fehlgeschlagen: {e}"})
         self._incoming.emit(st)
 
@@ -192,12 +211,20 @@ class Updater(QObject):
             self._last_notified = version
             self._save_last()
             self.updateAvailable.emit({"version": version, "url": self._state.get("url", "")})
+        status = str(self._state.get("status") or "")
+        if status.startswith("Update-Check fehlgeschlagen") and not self._retry_armed:
+            self._retry_armed = True
+            self._log(f"Check fehlgeschlagen -> automatischer Retry in 15 min ({status})")
+            QTimer.singleShot(15 * 60 * 1000, self._retry_check)
         if self._state.get("updateAvailable") and self._auto():
             tag = str(self._state.get("latest") or "")
             if tag and tag != self._auto_applied:
                 self._auto_applied = tag
+                self._log(f"Update {tag} gefunden -> Auto-Install in 3 s")
                 self._set(status=f"Update {tag} wird automatisch installiert …")
-                QTimer.singleShot(8000, self.applyUpdate)
+                QTimer.singleShot(3000, self.applyUpdate)
+            elif tag:
+                self._log(f"Update {tag} bereits als Auto-Install vorgemerkt")
 
     # ---------------------------------------------------------------- apply
     @Slot()
@@ -210,6 +237,11 @@ class Updater(QObject):
             return
         self._set(applying=True, progress=0, status="Update wird heruntergeladen …")
         threading.Thread(target=self._apply_worker, args=(asset, url), daemon=True).start()
+
+    def _retry_check(self):
+        self._retry_armed = False
+        self._log("Auto-Retry: Update-Check erneut")
+        self.check()
 
     def _report(self, status, progress=None):
         st = {"status": status}
@@ -239,16 +271,19 @@ class Updater(QObject):
         ok = False
         err = ""
         tmp = tempfile.mkdtemp(prefix="di-update-")
+        self._log(f"Apply gestartet: asset={asset}")
         try:
             if asset == "exe":
                 exe = os.path.join(tmp, "setup.exe")
                 self._download(url, exe, "Setup")
                 self._report("Setup wird gestartet …", 100)
+                self._log("Apply: Setup-Download fertig, starte Installer")
                 p = subprocess.Popen(
                     [exe, "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/FORCECLOSEAPPLICATIONS"],
                     cwd=tmp,
                 )
                 code = p.wait()
+                self._log(f"Apply: Setup Exitcode {code}")
                 if code not in (0, 3010):      # 3010 = Neustart erforderlich
                     raise RuntimeError(f"Setup fehlgeschlagen (Exitcode {code})")
                 ok = True
@@ -276,6 +311,7 @@ class Updater(QObject):
                 ok = True
         except Exception as e:
             err = str(e)
+            self._log(f"Apply fehlgeschlagen: {err}")
         finally:
             # Beim EXE-Setup ist der Installer nach p.wait() fertig -> Temp immer aufräumen.
             # Beim Zip-Pfad läuft install.ps1 evtl. noch detached aus tmp -> nur bei Fehler löschen.
@@ -286,6 +322,7 @@ class Updater(QObject):
     @Slot(object)
     def _on_apply_done(self, res):
         res = res or {}
+        self._log(f"Apply fertig: ok={res.get('ok')} error={res.get('error') or '-'}")
         if res.get("ok"):
             self._set(applying=False, progress=100, status="Update wird installiert …")
             QTimer.singleShot(700, self.quitRequested.emit)
