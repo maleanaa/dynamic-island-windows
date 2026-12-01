@@ -19,7 +19,8 @@ from PySide6.QtCore import QObject, Property, QTimer, Signal, Slot
 
 from .settings import CONFIG_DIR
 
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.2.0"
+DEFAULT_REPO = "maleanaa/dynamic-island-windows"
 UA = {"User-Agent": "dynamic-island-windows/1.0", "Accept": "application/vnd.github+json"}
 REPO_RE = re.compile(r"^(?:https?://github\.com/)?([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?/?$")
 LAST_FILE = os.path.join(CONFIG_DIR, "update.json")
@@ -60,6 +61,7 @@ class Updater(QObject):
         }
         self._last_notified = ""
         self._last_check = 0.0
+        self._auto_applied = ""
         self._repo_key = None
         self._load_last()
         self._incoming.connect(self._on_incoming)
@@ -84,9 +86,10 @@ class Updater(QObject):
 
     def _repo(self):
         try:
-            return _repo_name(self.settings.get("updateRepo", ""))
+            repo = _repo_name(self.settings.get("updateRepo", ""))
         except Exception:
-            return ""
+            repo = ""
+        return repo or DEFAULT_REPO
 
     def _auto(self):
         try:
@@ -189,6 +192,12 @@ class Updater(QObject):
             self._last_notified = version
             self._save_last()
             self.updateAvailable.emit({"version": version, "url": self._state.get("url", "")})
+        if self._state.get("updateAvailable") and self._auto():
+            tag = str(self._state.get("latest") or "")
+            if tag and tag != self._auto_applied:
+                self._auto_applied = tag
+                self._set(status=f"Update {tag} wird automatisch installiert …")
+                QTimer.singleShot(8000, self.applyUpdate)
 
     # ---------------------------------------------------------------- apply
     @Slot()
@@ -279,6 +288,7 @@ class Updater(QObject):
             self._set(applying=False, progress=100, status="Update wird installiert …")
             QTimer.singleShot(700, self.quitRequested.emit)
         else:
+            self._auto_applied = ""
             self._set(applying=False, status=f"Update fehlgeschlagen: {res.get('error', 'unbekannt')}")
 
     @Slot()

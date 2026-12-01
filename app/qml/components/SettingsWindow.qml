@@ -857,7 +857,7 @@ Window {
                         width: parent.width - 70
                         spacing: 3
                         NLabel { mono: sw.mono; text: "Automatisch prüfen"; color: sw.fg }
-                        Text { width: parent.width; text: "Regelmäßig nach GitHub-Releases-Updates suchen"; color: sw.fg2; font.pixelSize: 11; elide: Text.ElideRight }
+                        Text { width: parent.width; text: "Regelmäßig prüfen und neue Versionen automatisch installieren"; color: sw.fg2; font.pixelSize: 11; elide: Text.ElideRight }
                     }
                     NToggle {
                         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter

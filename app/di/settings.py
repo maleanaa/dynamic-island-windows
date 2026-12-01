@@ -31,7 +31,7 @@ DEFAULTS = {
     "idleView": "weather",     # Daueranzeige: weather | time | school | schooltime (Musik hat immer Vorrang)
     "showLyrics": True,        # Songtext im Medien-Tab (LRCLIB)
     "hotkey": "Strg+Umschalt+Leertaste",   # Island ein-/ausblenden (leer = aus)
-    "updateRepo": "",          # GitHub-Repo für Updates: owner/name oder URL
+    "updateRepo": "maleanaa/dynamic-island-windows",   # GitHub-Repo für Updates: owner/name oder URL
     "autoUpdate": True,        # regelmäßig nach GitHub-Releases-Updates suchen
     "city": {
         "name": "Wien",
