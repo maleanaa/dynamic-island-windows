@@ -277,7 +277,9 @@ class Updater(QObject):
         except Exception as e:
             err = str(e)
         finally:
-            if not ok:
+            # Beim EXE-Setup ist der Installer nach p.wait() fertig -> Temp immer aufräumen.
+            # Beim Zip-Pfad läuft install.ps1 evtl. noch detached aus tmp -> nur bei Fehler löschen.
+            if not ok or asset == "exe":
                 shutil.rmtree(tmp, ignore_errors=True)
         self._apply_done.emit({"ok": ok, "error": err})
 
