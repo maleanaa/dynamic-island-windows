@@ -8,7 +8,8 @@
 //   layout        aufgeklappt: top (Uhr + Tabs oben) | bottomnav (Titel oben, Navigationsleiste unten)
 //                 | bigtitle (riesiger Titel + Text-Tabs) | rail (Navigationsleiste links)
 //   compact       kleine Island: plain | chips (Uhr/Wetter in Chips) | badge (Wetter-Kreis links, Uhr rechts)
-//                 | taskbar (Wetter links, Uhrzeit über Datum rechts) | box (Uhr in Box)
+//                 | taskbar (Wetter links, Uhrzeit über Datum rechts) | box (Uhr in Box) | dome (Uhr/Wetter in
+//                 vertiefter Kapsel, Clay)
 //   tabs          Tab-Leiste im Layout "top": pill | dots | boxes | bubble | glow
 //   font / labelFont / numFont   Schrift-Ketten für Text, Labels, Uhr/Zahlen: die erste vorhandene wird
 //                 genommen, [] = Systemschrift (siehe Fonts.js)
@@ -48,6 +49,9 @@
 //   contentFx, fxColor            "" | glow (Inhalt leuchtet) | shadow (feiner Textschatten)
 //   radius, radiusX               Eckenradius kompakt / aufgeklappt (-1 = rund wie bisher)
 //   cardColor, cardHover, cardAlpha, cardHoverAlpha, cardRadius, cardBorder, line   Karten
+//   cardClay      Karten als eigene Pastell-Kacheln: cardTints-Farben + Licht-Verlauf oben/unten
+//   cardTints     Pastellfarben der Karten (reihenweise vergeben, [] = cardColor für alle)
+//   navSquish     Navigationsleiste unten knetet beim Tabwechsel (Clay)
 //   cursor        blinkender Block hinter der Uhr (derzeit kein Design)
 
 var order = ["ios", "nothing", "material", "oneui", "fluent", "brutal", "aero", "neon", "lcd", "braun", "eink", "aurora", "clay", "chrome", "retro98", "vapor", "pixel", "cyber", "hud", "flip", "nixie", "holz", "kreide", "comic", "himmel", "indybot"]
@@ -994,7 +998,7 @@ var D = {
         "name": "Clay",
         "tagline": "Knete: weiche Terrakotta-Flächen, wanderndes Licht, Sockel-Navigation",
         "layout": "bottomnav",
-        "compact": "chips",
+        "compact": "dome",
         "tabs": "pill",
         "font": [
             "Nunito",
@@ -1045,6 +1049,9 @@ var D = {
         "cardHoverAlpha": 1,
         "cardRadius": 26,
         "cardBorder": 0,
+        "cardClay": true,
+        "cardTints": ["#f7e3cd", "#f2d8e6", "#d9e8f2", "#dff0e0", "#f5ead0", "#e9def2"],
+        "navSquish": true,
         "line": "transparent",
         "cursor": false,
         "clockStyle": "text",
@@ -2261,7 +2268,13 @@ function withCover(d, pal) {
     case "clay":       // Knete in Pastell-Cover-Farbe
         o.solid = brighten(mix(P[0], "#ffffff", 0.5), 0.5); o.gradTop = brighten(mix(P[0], "#ffffff", 0.62), 0.6)
         o.gradBottom = brighten(mix(P[0], "#ffffff", 0.42), 0.45); o.shadowColor = darken(P[0], 0.1)
-        o.accent = darken(P[1], 0.1); o.cardColor = brighten(mix(P[0], "#ffffff", 0.7), 0.62); o.cardHover = brighten(mix(P[0], "#ffffff", 0.8), 0.72); break
+        o.accent = darken(P[1], 0.1); o.cardColor = brighten(mix(P[0], "#ffffff", 0.7), 0.62); o.cardHover = brighten(mix(P[0], "#ffffff", 0.8), 0.72)
+        // Karten-Kacheln in Cover-Pastell (abwechselnd P0/P1, verschieden stark aufgehellt)
+        var ct = []
+        for (var ci = 0; ci < 6; ci++)
+            ct.push(brighten(mix(P[(ci * 2) % P.length], "#ffffff", 0.45 + (ci % 3) * 0.09), 0.50 + (ci % 3) * 0.05))
+        o.cardTints = ct
+        break
     case "chrome":     // eloxiertes Metall in Cover-Farbe
         o.gradTop = brighten(mix("#f1f3f6", P[0], 0.18), 0.75); o.gradBottom = brighten(mix("#8b929c", P[0], 0.3), 0.3)
         o.solid = brighten(mix("#b8bec7", P[0], 0.25), 0.45); o.accent = darken(P[0], 0.1); break

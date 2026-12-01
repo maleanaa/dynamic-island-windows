@@ -246,6 +246,7 @@ Item {
             // --- Fortschritt (Welle, audio-reactiv) ---
             DotBar {
                 id: prog
+                visible: true
                 y: page.progY
                 width: parent.width - (like.visible ? 26 : 0)
                 count: Math.max(16, Math.floor((parent.width - (like.visible ? 26 : 0)) / 8.2))

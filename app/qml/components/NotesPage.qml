@@ -107,7 +107,12 @@ Item {
             height: Math.max(56, txt.implicitHeight + 20)
             radius: page.host.cardR(14)
             clip: true
-            color: page.host.cardColor(cardHover.hovered)
+            color: page.host.cardColor(cardHover.hovered, card.nid)
+            gradient: Gradient {
+                orientation: Gradient.Vertical
+                GradientStop { position: 0.0; color: page.host.cardHi(card.nid, cardHover.hovered) }
+                GradientStop { position: 1.0; color: page.host.cardLo(card.nid, cardHover.hovered) }
+            }
             border.width: page.host.cardBorderW
             border.color: page.host.line
 

@@ -63,18 +63,44 @@ Window {
     }
     readonly property string uiFont: pickFont(ds.font)
     readonly property string numFont: ds.numFont.length ? pickFont(ds.numFont) : uiFont
-    // Karten: Nothing = feine Kante ohne Fläche, andere Designs laut Designs.js
-    function cardColor(hovered) {
+    // Karten: Nothing = feine Kante ohne Fläche, andere Designs laut Designs.js.
+    // Clay (cardClay): jede Karte eine eigene Pastell-Kachel aus cardTints (seed = Zahl oder Text-Hash).
+    function cardSeed(v) {
+        var n = 0
+        if (typeof v === "number") n = Math.floor(Math.abs(v))
+        else { var s = String(v === undefined || v === null ? "" : v); for (var i = 0; i < s.length; i++) n = (n * 31 + s.charCodeAt(i)) >>> 0 }
+        return n
+    }
+    function cardTint(seed) {
+        var ts = ds.cardTints
+        if (ts && ts.length) return ts[cardSeed(seed) % ts.length]
+        return ds.cardColor !== "" ? ds.cardColor : "#888888"
+    }
+    function cardColor(hovered, seed) {
         if (nothing) return hovered ? Qt.rgba(fg.r, fg.g, fg.b, 0.05) : "transparent"
+        if (ds.cardClay === true) return hovered ? Designs.mix(cardTint(seed), "#ffffff", 0.45) : cardTint(seed)
         if (ds.cardColor === "tonal") return Qt.rgba(red.r, red.g, red.b, hovered ? ds.cardHoverAlpha : ds.cardAlpha)
         if (ds.cardColor !== "") return hovered ? ds.cardHover : ds.cardColor
         return Qt.rgba(fg.r, fg.g, fg.b, hovered ? ds.cardHoverAlpha : ds.cardAlpha)
+    }
+    // Karten-Verlauf (oben hell, unten warmer Schattenton). Ohne cardClay liefern beide
+    // Stopps die Kartenfarbe -> der Verlauf wirkt wie die bisherige flache Fläche.
+    function cardHi(seed, hovered) {
+        return ds.cardClay === true ? Designs.mix(cardTint(seed), "#ffffff", hovered ? 0.62 : 0.38)
+                                    : cardColor(hovered, seed)
+    }
+    function cardLo(seed, hovered) {
+        return ds.cardClay === true ? Designs.mix(cardTint(seed), ds.shadowColor !== "" ? ds.shadowColor : "#000000", hovered ? 0.08 : 0.18)
+                                    : cardColor(hovered, seed)
     }
     readonly property real cardBorderW: nothing ? 1 : ds.cardBorder
     function cardR(base) { return nothing ? base : ds.cardRadius * base / 14 }
     // Clay: Island quetscht sich beim Drüberfahren wie Knete
     property real sqx: 1
     property real sqy: 1
+    // gedrückt halten: tieferes Aushöhlen als beim Hover
+    property real pressK: 0
+    Behavior on pressK { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
     SequentialAnimation {
         id: squishAnim
         ParallelAnimation {
@@ -141,6 +167,8 @@ Window {
     }
     property var lastSchool: ({ "kind": "next", "subject": "", "room": "", "state": "normal", "start": "", "day": "", "min": 0, "frac": 0 })
     onSchoolChanged: if (school) lastSchool = school
+    // Cover-Wechsel (neuer Song): Island einmal durchkneten
+    onCoverKeyChanged: if (coverKey !== "" && shown) squishAnim.restart()
 
     // ================================================================ Zustand
     readonly property bool playing: media.state.status === "Playing"
@@ -230,6 +258,9 @@ Window {
 
     // ================================================================ Logik
     readonly property bool pointerInside: islandHover.hovered || wm.cursorTop
+    // gedrückt halten: Knete wird tiefer ausgehöhlt (pressK 0..1)
+    readonly property bool bodyPressed: tapL.pressed || tapR.pressed
+    onBodyPressedChanged: pressK = bodyPressed ? 1 : 0
     onPointerInsideChanged: {
         if (pointerInside) {
             leaveTimer.stop()
@@ -362,7 +393,8 @@ Window {
             flowColors: win.light ? [] : (win.ds.flow !== undefined ? win.ds.flow : [])
             shadowMode: win.ds.shadow
             shape: win.ds.shape
-            transform: Scale { origin.x: win.cx; origin.y: win.topY; xScale: win.sqx; yScale: win.sqy }
+            transform: Scale { origin.x: win.cx; origin.y: win.topY
+                xScale: win.sqx * (1 + 0.05 * win.pressK); yScale: win.sqy * (1 - 0.07 * win.pressK) }
             shadowColor: win.ds.shadowColor
             fillOpacity: win.cfg.bgOpacity !== undefined ? win.cfg.bgOpacity : 1.0
             glowBoost: win.cfg.glassGlow !== undefined ? win.cfg.glassGlow : 1.0
@@ -385,7 +417,8 @@ Window {
                 shadowVerticalOffset: win.ds.contentFx === "glow" ? 0 : 1
             }
 
-            transform: Scale { origin.x: win.bodyW / 2; origin.y: 0; xScale: win.sqx; yScale: win.sqy }
+            transform: Scale { origin.x: win.bodyW / 2; origin.y: 0
+                xScale: win.sqx * (1 + 0.05 * win.pressK); yScale: win.sqy * (1 - 0.07 * win.pressK) }
             // Spezial-Effekt des Designs (Clay, Chrome, Vaporwave, HUD, Holz, Kreide, Comic, Live-Wetter …)
             IslandFx {
                 anchors.fill: parent
@@ -415,8 +448,8 @@ Window {
                 target: win
                 function onExpandedChanged() { if (win.expanded && win.ds.squish) squishAnim.restart() }
             }
-            TapHandler { acceptedButtons: Qt.LeftButton; enabled: !win.expanded; onTapped: win.expand() }
-            TapHandler { acceptedButtons: Qt.RightButton; onTapped: win.openSettings() }
+            TapHandler { id: tapL; acceptedButtons: Qt.LeftButton; enabled: !win.expanded; onTapped: win.expand() }
+            TapHandler { id: tapR; acceptedButtons: Qt.RightButton; onTapped: win.openSettings() }
             WheelHandler {
                 enabled: win.expanded && !win.wheelLock
                 acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
@@ -510,12 +543,29 @@ Window {
                     color: win.fg
                     rotation: win.ds.tilt
                 }
+                // Clay (dome): Uhr & Wetter in vertiefter Kapsel – oben Schlagschatten,
+                // unten helle Kante, wie in weiche Knete gedrückt
+                Rectangle {
+                    visible: idleBox.cv === "dome"
+                    anchors.centerIn: parent
+                    width: idleBox.width - 8
+                    height: 30
+                    radius: 15
+                    gradient: Gradient {
+                        orientation: Gradient.Vertical
+                        GradientStop { position: 0.0; color: Qt.rgba(win.fg.r, win.fg.g, win.fg.b, 0.18) }
+                        GradientStop { position: 0.5; color: Qt.rgba(win.fg.r, win.fg.g, win.fg.b, 0.07) }
+                        GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0.12) }
+                    }
+                    border.width: 1
+                    border.color: Qt.rgba(win.fg.r, win.fg.g, win.fg.b, 0.10)
+                }
 
                 DotText {
                     id: idleClock
                     // nur Zeit: mittig; mit Wetter links (bzw. rechts bei One UI)
                     x: !win.idleWeather ? (idleBox.width - width) / 2 + (idleBox.cv === "bot" ? 12 : 0)
-                       : (idleBox.swap ? idleBox.width - width - 18 : (idleBox.cv === "chips" || idleBox.cv === "box" ? 22 : 20))
+                       : (idleBox.swap ? idleBox.width - width - 18 : (idleBox.cv === "dome" ? 26 : (idleBox.cv === "chips" || idleBox.cv === "box" ? 22 : 20)))
                     Behavior on x { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
                     anchors.verticalCenter: parent.verticalCenter
                     visible: !(idleBox.cv === "taskbar" && win.idleWeather)

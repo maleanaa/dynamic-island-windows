@@ -1,17 +1,19 @@
-# Dynamic Island für Windows – Nothing Edition
+# Dynamic Island für Windows
 
-Die Windows-Version der Dynamic Island im Design von **Nothing OS**. Typisch dafür sind:
+Eine **Dynamic Island für Windows 10 und 11** – schwebende Overlay-Leiste mit 34 wählbaren Designs, von Nothing OS über Material You bis zu animierten Liquid-Glass-Varianten. Optional im Nothing-Stil: Punkt-Matrix-Uhr, Tiefschwarz oder Hellgrau, Monospace-Labels in Großbuchstaben.
 
-- Ziffern und Icons aus einer Punktmatrix
-- Tiefschwarz oder Hellgrau, mit rotem Akzent
-- Monospace-Labels in Großbuchstaben, feine 1-px-Kanten
-- Fortschrittsbalken, Pegel und Anzeigen aus Punkten
-
-Läuft unter Windows 10 und 11.
+**Downloads und Updates gibt es auf der [Releases-Seite](https://github.com/maleanaa/dynamic-island-windows/releases).** Die App prüft neue Releases von selbst und installiert sie im Hintergrund (Einstellungen → Update).
 
 ## Installation
 
-1. Ordner entpacken.
+**Empfohlen – fertiges Setup:**
+
+1. Auf der [Releases-Seite](https://github.com/maleanaa/dynamic-island-windows/releases) die `DynamicIsland-Setup.exe` herunterladen.
+2. Ausführen – Installation pro Benutzer, Autostart und Startmenü werden eingerichtet, die Island startet danach von selbst.
+
+**Alternative – aus dem Quellcode:**
+
+1. Ordner entpacken bzw. klonen.
 2. **`Installieren.bat`** doppelklicken.
 
 Das Script erledigt alles:
@@ -52,7 +54,9 @@ Entfernen: `Deinstallieren.bat`.
 - **Medien:** Alles, was im Windows-Medien-Overlay erscheint, also Spotify, YouTube im Browser, Apple Music, VLC usw. Mit Cover, Fortschritt zum Spulen, Steuerung, Spotify-„Gefällt mir“ und Songtexten über LRCLIB im Medien-Tab.
 - **Mitteilungen:** Die Island liest neue Windows-Mitteilungen aus der Mitteilungs-Datenbank von Windows mit, nur lesend und ohne Admin-Rechte. Sie erscheinen als Banner und im Tab.
   - Sollen sie **nur** in der Island erscheinen, schalte in Windows **„Nicht stören“** ein. Die Mitteilungen landen dann weiter in der Datenbank, Windows zeigt aber keine eigenen Popups mehr.
-- **System:** CPU, RAM und Akku als Punkt-Ringe, dazu Netzwerk-Geschwindigkeit. Mit installiertem KDE Connect auch „Ping“ fürs Handy.
+- **System:** CPU, RAM und Akku als Punkt-Ringe, dazu Netzwerk-Geschwindigkeit. Mit **Windows Phone Link (Link to Windows)** auch Status und Basis-Aktionen fürs Handy.
+- **Audio-Reaktion:** die Island misst den System-Audiopegel (WASAPI-Loopback) – der Wellen-Fortschritt im Medien-Tab und die Glas-Effekte bewegen sich mit der Musik. Abschalten: Einstellungen → Verhalten → *Audio-Reaktion*.
+- **Version:** die installierte Version steht in den Headern der aufgeklappten Ansicht und im Einstellungsfenster.
 - **Stundenplan:** dein Wochenplan aus WebUntis, siehe unten.
 - **Timer & Pomodoro:** Tab mit Countdown (5–60 min auf Knopfdruck) und Pomodoro-Modus (25/5, alle 4. Runde 15 min Pause). Phasenwechsel kommen als Banner.
 - **Wetter:** Open-Meteo mit stündlicher Regenwahrscheinlichkeit, Sonnenzeiten, UV, AQI/PM2,5 und Wetterwarnungen. Stadt per Suche wählbar.
@@ -80,7 +84,7 @@ Unter Einstellungen → **Design** wählst du aus 34 Designs. Die ersten drei st
 | Braun | analoge Uhr mit orangem Sekundenzeiger | oranger Punkt unter dem Tab | Creme, Helvetica, weiße Karten |
 | E-Ink | Uhr in Serifenschrift | Seiten blättern ohne Gleiten, mit kurzem Schwarz-Weiß-Blitz | Papier, dünne schwarze Kante |
 | Aurora | Uhr links, Wetter rechts | Tab-Kapsel | Verlauf wandert langsam zwischen Violett, Pink und Grün, **mit Musik in den fünf Cover-Farben** |
-| Clay | Uhr in runder Knete-Schrift | Tab-Kapsel | Pastell-Lila mit Licht oben und Schatten unten, **quetscht sich beim Drüberfahren** |
+| Clay | **Knete-Leiste unten**, Pastell-Kacheln als Karten | **Sockelleiste knetet beim Tabwechsel**, leise Kapsel mit Uhr + Wetter | Pastell-Lila mit Licht oben und Schatten unten, **Tag/Nacht-Färbung, Wetter-Reaktion, atmet mit der Musik** |
 | Chrome | fette Uhr | Tab-Kapsel | Metall-Verlauf, **ein Lichtstreif wandert alle paar Sekunden darüber** |
 | Retro 98 | Uhr in Tahoma | **Fenster mit blauer Titelleiste und _ □ × Knöpfen** | Grau mit 3D-Kanten |
 | Vaporwave | Uhr links, Wetter rechts | leuchtende Tab-Linie | **Sonnenuntergang mit gestreifter Sonne und wanderndem Neon-Gitter** |
@@ -214,3 +218,7 @@ Starte die Island mit Konsole, dann siehst du alle Meldungen:
 ```
 
 Die Zeile `[wm] Island überdeckt von Fensterklasse: …` zeigt, welches Fenster die Island verdrängt.
+
+## Lizenz
+
+Inoffizielles Fan-Projekt, alle Rechte vorbehalten. Nutzung nur aus dem offiziellen Repository und dessen Releases – Weiterverbreitung auf Drittseiten und veränderte Weitergaben sind untersagt. Details: [LICENSE](LICENSE).

@@ -509,6 +509,23 @@ Item {
         y: parent.height - height - 10
         radius: 27
         color: Qt.rgba(view.host.red.r, view.host.red.g, view.host.red.b, 0.10)
+        // Clay (navSquish): die Leiste wird beim Tabwechsel kurz in die Breite gedrückt
+        property real nk: 0
+        SequentialAnimation on nk {
+            id: navKnead
+            NumberAnimation { to: 1; duration: 120; easing.type: Easing.OutQuad }
+            NumberAnimation { to: 0; duration: 430; easing.type: Easing.OutElastic; easing.amplitude: 1.1; easing.period: 0.35 }
+        }
+        transform: Scale {
+            origin.x: navBar.width / 2
+            origin.y: navBar.height
+            xScale: 1 + navBar.nk * 0.035
+            yScale: 1 - navBar.nk * 0.10
+        }
+        Connections {
+            target: view.host
+            function onTabChanged() { if (view.host.ds.navSquish === true) navKnead.restart() }
+        }
         Row {
             anchors.fill: parent
             Repeater {

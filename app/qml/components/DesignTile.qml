@@ -83,6 +83,17 @@ Rectangle {
                 radius: tile.cv === "box" ? 3 : 10
                 color: tile.cv === "box" ? tile.dd.fg : Qt.rgba(tile.acc.r, tile.acc.g, tile.acc.b, 0.32)
             }
+            // Clay (dome): vertiefte Kapsel um die ganze Leiste
+            Rectangle {
+                visible: tile.cv === "dome"
+                anchors.centerIn: parent
+                width: parent.width - 6
+                height: parent.height - 8
+                radius: height / 2
+                color: "transparent"
+                border.width: 1
+                border.color: Qt.rgba(tile.acc.r, tile.acc.g, tile.acc.b, 0.4)
+            }
             // One UI: farbiger Wetter-Kreis links
             Rectangle {
                 visible: tile.cv === "badge"

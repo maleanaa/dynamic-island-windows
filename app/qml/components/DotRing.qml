@@ -14,6 +14,8 @@ Item {
     property color offColor: "#262626"
     property color warnColor: "#D71921"
     property real warnAbove: 0.9
+    // beadMode: Punkt-Ring auch in Designs ohne ds.dots (Clay-Fortschritt)
+    property bool beadMode: false
     default property alias content: center.data
 
     property real shown: value
@@ -26,7 +28,7 @@ Item {
     Shape {
         id: arcShape
         anchors.fill: parent
-        visible: !ring.ds.dots
+        visible: !(ring.ds.dots || ring.beadMode)
         preferredRendererType: Shape.CurveRenderer
         readonly property real rr: Math.min(ring.width, ring.height) / 2 - ring.dot
         ShapePath {
@@ -54,7 +56,7 @@ Item {
     }
 
     Repeater {
-        model: ring.ds.dots ? ring.count : 0
+        model: (ring.ds.dots || ring.beadMode) ? ring.count : 0
         Rectangle {
             required property int index
             readonly property real ang: -Math.PI / 2 + index / ring.count * Math.PI * 2

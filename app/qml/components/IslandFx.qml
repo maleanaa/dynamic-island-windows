@@ -73,19 +73,34 @@ Item {
         }
     }
 
-    // ------------------------------------------------------------ Clay: Knete mit wanderndem Licht
+    // ------------------------------------------------------------ Clay: Knete mit wanderndem Licht.
+    // Tag/Nacht färbt das Licht (warm vs. kühl), Regen/Schnee mattert und bremst es,
+    // Sturm lässt es unruhiger laufen. Die Polster atmen sichtbar mit dem Audio-Pegel
+    // (Squash & Stretch: in die Breite, abgeflacht in die Höhe).
     Item {
+        id: clayFx
         anchors.fill: parent
         visible: fx.kind === "clay"
 
-        // Grund: Licht von oben, weicher Schatten unten (wie eine Knetefläche)
+        readonly property bool wet: (fx.weatherCode >= 51 && fx.weatherCode <= 67)
+            || fx.weatherCode === 80 || fx.weatherCode === 81 || fx.weatherCode === 82
+        readonly property bool snowy: (fx.weatherCode >= 71 && fx.weatherCode <= 77)
+            || fx.weatherCode === 85 || fx.weatherCode === 86
+        readonly property bool stormy: fx.weatherCode >= 95 && fx.weatherCode <= 99
+        // Nässe mattert das Licht, Sturm treibt es schneller
+        readonly property real dimF: wet ? 0.55 : (snowy ? 0.7 : (stormy ? 0.85 : 1.0))
+        readonly property real slowF: (wet || snowy) ? 1.7 : (stormy ? 0.8 : 1.0)
+        readonly property color blobCol: fx.isDay ? "#fff3df" : "#d7e2ff"
+
+        // Grund: Licht von oben, weicher Schatten unten (wie eine Knetefläche).
+        // Nachts liegt das Licht tiefer und kühler, der Schatten wird intensiver.
         Rectangle {
             anchors.fill: parent
             gradient: Gradient {
-                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.42) }
+                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, fx.isDay ? 0.42 : 0.20) }
                 GradientStop { position: 0.38; color: Qt.rgba(1, 1, 1, 0.0) }
                 GradientStop { position: 0.72; color: Qt.rgba(0, 0, 0, 0.0) }
-                GradientStop { position: 1.0; color: Qt.rgba(0.2, 0.1, 0.45, 0.22) }
+                GradientStop { position: 1.0; color: Qt.rgba(0.2, 0.1, 0.45, fx.isDay ? 0.20 : 0.32) }
             }
         }
 
@@ -97,20 +112,29 @@ Item {
                 id: blob
                 required property int index
                 property real t: 0
+                // Audio-Pegel 0..1 (nur wenn fx.pulse aktiv)
+                readonly property real beat: fx.pulse ? fx.level : 0
                 width: fx.width * (index === 0 ? 1.2 : 0.85)
                 height: fx.height * 2.6
                 radius: width / 2
-                color: "#ffffff"
-                opacity: (index === 0 ? 0.10 : 0.07)
-                         + (fx.pulse ? fx.level * (index === 0 ? 0.10 : 0.06) : 0)
+                color: clayFx.blobCol
+                opacity: ((index === 0 ? 0.10 : 0.07)
+                          + (fx.pulse ? fx.level * (index === 0 ? 0.10 : 0.06) : 0)) * clayFx.dimF
                 rotation: 22
+                // Knet-Squash: bei Pegel wird das Polster in die Breite gedrückt und flacher
+                transform: Scale {
+                    origin.x: blob.width / 2
+                    origin.y: blob.height / 2
+                    xScale: 1 + blob.beat * 0.12
+                    yScale: 1 - blob.beat * 0.10
+                }
                 x: -width * 0.8 + t * (fx.width * 2.0)
                 y: -fx.height * 0.8 + t * (fx.height * 0.5)
                 SequentialAnimation on t {
                     loops: Animation.Infinite
                     running: fx.running && fx.visible
-                    NumberAnimation { from: 0; to: 1; duration: index === 0 ? 11500 : 15000; easing.type: Easing.InOutSine }
-                    NumberAnimation { from: 1; to: 0; duration: index === 0 ? 11500 : 15000; easing.type: Easing.InOutSine }
+                    NumberAnimation { from: 0; to: 1; duration: (index === 0 ? 11500 : 15000) * clayFx.slowF; easing.type: Easing.InOutSine }
+                    NumberAnimation { from: 1; to: 0; duration: (index === 0 ? 11500 : 15000) * clayFx.slowF; easing.type: Easing.InOutSine }
                 }
             }
         }

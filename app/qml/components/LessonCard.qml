@@ -23,7 +23,13 @@ Rectangle {
     implicitHeight: height
     height: current ? 58 : 48
     radius: host.cardR(14)
-    color: host.cardColor(current)
+    color: host.cardColor(current, card.l.subject)
+    // Karten-Verlauf: Clay = eigene Pastell-Kachel, sonst beide Stopps = Kartenfarbe (flach)
+    gradient: Gradient {
+        orientation: Gradient.Vertical
+        GradientStop { position: 0.0; color: card.host.cardHi(card.l.subject, card.current) }
+        GradientStop { position: 1.0; color: card.host.cardLo(card.l.subject, card.current) }
+    }
     border.width: current && host.nothing ? 1 : host.cardBorderW
     border.color: current ? (host.nothing ? host.fg3 : host.red) : host.line
     opacity: ph === "past" ? 0.38 : 1

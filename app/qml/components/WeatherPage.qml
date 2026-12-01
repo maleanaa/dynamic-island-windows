@@ -124,7 +124,12 @@ Item {
                 width: (parent.width - 8) * 0.56
                 height: parent.height
                 radius: page.host.cardR(16)
-                color: page.host.cardColor(false)
+                color: page.host.cardColor(false, 0)
+                gradient: Gradient {
+                    orientation: Gradient.Vertical
+                    GradientStop { position: 0.0; color: page.host.cardHi(0, false) }
+                    GradientStop { position: 1.0; color: page.host.cardLo(0, false) }
+                }
                 border.width: page.host.cardBorderW
                 border.color: page.host.line
 
@@ -154,7 +159,12 @@ Item {
                 width: parent.width - dayCard.width - 8
                 height: parent.height
                 radius: page.host.cardR(16)
-                color: page.host.cardColor(false)
+                color: page.host.cardColor(false, 1)
+                gradient: Gradient {
+                    orientation: Gradient.Vertical
+                    GradientStop { position: 0.0; color: page.host.cardHi(1, false) }
+                    GradientStop { position: 1.0; color: page.host.cardLo(1, false) }
+                }
                 border.width: page.host.cardBorderW
                 border.color: page.host.line
 
