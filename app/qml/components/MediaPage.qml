@@ -168,7 +168,7 @@ Item {
                 SequentialAnimation {
                     id: pop
                     NumberAnimation { target: like; property: "scale"; to: 0.6; duration: 90 }
-                    NumberAnimation { target: like; property: "scale"; to: 1.25; duration: 200; easing.type: Easing.OutBack; easing.overshoot: 3 }
+                    NumberAnimation { target: like; property: "scale"; to: 1.2; duration: 260; easing.type: Easing.OutCubic }
                     NumberAnimation { target: like; property: "scale"; to: 1; duration: 240; easing.type: Easing.OutCubic }
                 }
             }

@@ -364,7 +364,7 @@ Window {
                                 opacity: parent.sel ? 1 : 0
                                 scale: parent.sel ? 1 : 0.6
                                 Behavior on opacity { NumberAnimation { duration: 160 } }
-                                Behavior on scale { SpringAnimation { spring: 5; damping: 0.3 } }
+                                Behavior on scale { SpringAnimation { spring: 5; damping: 0.55 } }
                             }
                             Rectangle {
                                 anchors.centerIn: parent
@@ -827,7 +827,7 @@ Window {
                     border.width: 1
                     border.color: spotify.state.connected ? sw.danger : sw.fg
                     scale: spTap.pressed ? 0.95 : 1
-                    Behavior on scale { SpringAnimation { spring: 6; damping: 0.3 } }
+                    Behavior on scale { SpringAnimation { spring: 6; damping: 0.55 } }
                     NLabel {
                         id: spTxt
                         anchors.centerIn: parent

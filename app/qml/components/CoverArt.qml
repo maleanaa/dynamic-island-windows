@@ -57,8 +57,8 @@ Item {
         rotation: c.vinyl ? -30 : 0
         visible: opacity > 0.01
         Behavior on opacity { NumberAnimation { duration: 260 } }
-        Behavior on scale { SpringAnimation { spring: 4; damping: 0.3 } }
-        Behavior on rotation { SpringAnimation { spring: 3; damping: 0.3 } }
+        Behavior on scale { SpringAnimation { spring: 4; damping: 0.55 } }
+        Behavior on rotation { SpringAnimation { spring: 3; damping: 0.55 } }
 
         Item {
             anchors.fill: parent
@@ -100,7 +100,7 @@ Item {
         scale: c.vinyl ? 1 : 0.6
         visible: opacity > 0.01
         Behavior on opacity { NumberAnimation { duration: 260 } }
-        Behavior on scale { SpringAnimation { spring: 4; damping: 0.3 } }
+        Behavior on scale { SpringAnimation { spring: 4; damping: 0.55 } }
 
         property real boost: 0      // Extra-Drehung beim Titelwechsel
         property real smear: 0      // Unschärfe beim Titelwechsel

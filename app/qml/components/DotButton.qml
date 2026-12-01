@@ -23,7 +23,7 @@ Item {
         opacity: tap.pressed ? 0.6 : hover.hovered ? 0.35 : 0
         scale: hover.hovered ? 1 : 0.8
         Behavior on opacity { NumberAnimation { duration: 160 } }
-        Behavior on scale { SpringAnimation { spring: 5; damping: 0.35 } }
+        Behavior on scale { SpringAnimation { spring: 5; damping: 0.55 } }
     }
     DotIcon {
         anchors.centerIn: parent
@@ -31,7 +31,7 @@ Item {
         size: b.size
         color: b.color
         scale: tap.pressed ? 0.82 : 1
-        Behavior on scale { SpringAnimation { spring: 6; damping: 0.3 } }
+        Behavior on scale { SpringAnimation { spring: 6; damping: 0.55 } }
     }
     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
     TapHandler { id: tap; onTapped: b.clicked() }

@@ -26,7 +26,7 @@ Item {
         y: 5
         x: t.checked ? t.width - width - 5 : 5
         color: t.checked ? "white" : t.fg
-        Behavior on x { SpringAnimation { spring: 5; damping: 0.32 } }
+        Behavior on x { SpringAnimation { spring: 5; damping: 0.55 } }
         Behavior on width { NumberAnimation { duration: 140 } }
     }
     HoverHandler { cursorShape: Qt.PointingHandCursor }

@@ -102,7 +102,7 @@ Item {
             border.width: 1
             border.color: actHover.hovered ? page.host.fg : page.host.line
             scale: actTap.pressed ? 0.94 : 1
-            Behavior on scale { SpringAnimation { spring: 6; damping: 0.3 } }
+            Behavior on scale { SpringAnimation { spring: 6; damping: 0.55 } }
             NLabel {
                 id: act
                 anchors.centerIn: parent

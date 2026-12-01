@@ -32,7 +32,7 @@ Item {
         x: 3 + seg.idx * width
         radius: height / 2
         color: seg.fg
-        Behavior on x { SpringAnimation { spring: 4.5; damping: 0.3; epsilon: 0.1 } }
+        Behavior on x { SpringAnimation { spring: 4.5; damping: 0.55; epsilon: 0.1 } }
     }
     Row {
         x: 3

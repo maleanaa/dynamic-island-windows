@@ -139,7 +139,7 @@ Item {
                 color: head ? bar.headColor : (on ? bar.color : bar.offColor)
                 scale: head ? 1.5 : (seekHover.hovered && on ? 1.15 : 1)
                 Behavior on color { ColorAnimation { duration: 180 } }
-                Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutBack } }
+                Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
             }
         }
     }

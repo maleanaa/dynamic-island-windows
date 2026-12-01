@@ -25,7 +25,7 @@ Item {
                 PauseAnimation { duration: m.delayIn }
                 ParallelAnimation {
                     NumberAnimation { property: "opacity"; duration: 260; easing.type: Easing.OutCubic }
-                    NumberAnimation { property: "scale"; duration: 460; easing.type: Easing.OutBack; easing.overshoot: 1.3 }
+                    NumberAnimation { property: "scale"; duration: 540; easing.type: Easing.OutCubic }
                 }
             }
         },

@@ -118,7 +118,7 @@ Item {
                 radius: 4
                 x: view.host.tab * 34 + 17 - width / 2
                 color: Qt.rgba(view.host.red.r, view.host.red.g, view.host.red.b, 0.28)
-                Behavior on x { SpringAnimation { spring: 4.5; damping: 0.3; epsilon: 0.1 } }
+                Behavior on x { SpringAnimation { spring: 4.5; damping: 0.55; epsilon: 0.1 } }
             }
             Rectangle {
                 id: knob
@@ -146,7 +146,7 @@ Item {
                     GradientStop { position: 0.5; color: Qt.rgba(1, 1, 1, 0.55) }
                     GradientStop { position: 1; color: Qt.rgba(0.75, 0.93, 1, 0.75) }
                 }
-                Behavior on x { SpringAnimation { spring: 4.5; damping: 0.3; epsilon: 0.1 } }
+                Behavior on x { SpringAnimation { spring: 4.5; damping: 0.55; epsilon: 0.1 } }
             }
 
             Row {
@@ -168,7 +168,7 @@ Item {
                                                 : tabs.st === "glow" ? view.host.red : view.host.fg)
                                              : view.host.fg3
                             scale: parent.on ? 1.1 : (th.hovered ? 1.05 : 1)
-                            Behavior on scale { SpringAnimation { spring: 5; damping: 0.3 } }
+                            Behavior on scale { SpringAnimation { spring: 5; damping: 0.55 } }
                         }
                         HoverHandler { id: th; cursorShape: Qt.PointingHandCursor }
                         TapHandler { onTapped: view.host.tab = index }
@@ -184,7 +184,7 @@ Item {
                 radius: 2.5
                 color: view.host.red
                 x: view.host.tab * 34 + 17 - width / 2
-                Behavior on x { SpringAnimation { spring: 4.5; damping: 0.3; epsilon: 0.1 } }
+                Behavior on x { SpringAnimation { spring: 4.5; damping: 0.55; epsilon: 0.1 } }
             }
         }
     }
@@ -398,7 +398,7 @@ Item {
 
         property real pos: view.host.tab
         // E-Ink blättert ohne Gleiten (wie ein echtes E-Ink-Display)
-        Behavior on pos { enabled: !view.host.ds.flash; SpringAnimation { spring: 3.4; damping: 0.34; epsilon: 0.002 } }
+        Behavior on pos { enabled: !view.host.ds.flash; SpringAnimation { spring: 3.4; damping: 0.6; epsilon: 0.002 } }
 
         PageSlot { index: 0; pos: pages.pos; MediaPage { anchors.fill: parent; host: view.host } }
         PageSlot { index: 1; pos: pages.pos; WeatherPage { anchors.fill: parent; host: view.host } }
@@ -463,7 +463,7 @@ Item {
             id: burstAnim
             ParallelAnimation {
                 NumberAnimation { target: burst; property: "opacity"; from: 0; to: 1; duration: 90 }
-                NumberAnimation { target: burst; property: "scale"; from: 0.2; to: 1.1; duration: 180; easing.type: Easing.OutBack }
+                NumberAnimation { target: burst; property: "scale"; from: 0.2; to: 1.05; duration: 240; easing.type: Easing.OutCubic }
             }
             PauseAnimation { duration: 260 }
             ParallelAnimation {
@@ -514,7 +514,7 @@ Item {
         SequentialAnimation on nk {
             id: navKnead
             NumberAnimation { to: 1; duration: 120; easing.type: Easing.OutQuad }
-            NumberAnimation { to: 0; duration: 430; easing.type: Easing.OutElastic; easing.amplitude: 1.1; easing.period: 0.35 }
+            NumberAnimation { to: 0; duration: 580; easing.type: Easing.OutCubic }
         }
         transform: Scale {
             origin.x: navBar.width / 2
@@ -543,7 +543,7 @@ Item {
                         width: parent.on ? 54 : 26
                         radius: 13
                         color: Qt.rgba(view.host.red.r, view.host.red.g, view.host.red.b, parent.on ? 0.36 : 0)
-                        Behavior on width { SpringAnimation { spring: 4.5; damping: 0.32 } }
+                        Behavior on width { SpringAnimation { spring: 4.5; damping: 0.55 } }
                         Behavior on color { ColorAnimation { duration: 200 } }
                     }
                     DotIcon {
@@ -609,7 +609,7 @@ Item {
             radius: 1.5
             y: view.host.tab * 44 + 12
             color: view.host.red
-            Behavior on y { SpringAnimation { spring: 4.5; damping: 0.32; epsilon: 0.1 } }
+            Behavior on y { SpringAnimation { spring: 4.5; damping: 0.55; epsilon: 0.1 } }
         }
         Rectangle {
             x: railBar.width + 7
@@ -635,7 +635,7 @@ Item {
                 radius: 2
                 color: view.host.tab === index ? view.host.red : view.host.fg3
                 scale: view.host.tab === index ? 1.4 : 1
-                Behavior on scale { SpringAnimation { spring: 5; damping: 0.35 } }
+                Behavior on scale { SpringAnimation { spring: 5; damping: 0.55 } }
                 Behavior on color { ColorAnimation { duration: 200 } }
             }
         }

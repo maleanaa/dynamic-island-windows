@@ -108,8 +108,8 @@ Window {
             NumberAnimation { target: win; property: "sqy"; to: 0.9; duration: 110; easing.type: Easing.OutQuad }
         }
         ParallelAnimation {
-            NumberAnimation { target: win; property: "sqx"; to: 1; duration: 520; easing.type: Easing.OutElastic; easing.amplitude: 1.2; easing.period: 0.4 }
-            NumberAnimation { target: win; property: "sqy"; to: 1; duration: 520; easing.type: Easing.OutElastic; easing.amplitude: 1.2; easing.period: 0.4 }
+            NumberAnimation { target: win; property: "sqx"; to: 1; duration: 640; easing.type: Easing.OutCubic }
+            NumberAnimation { target: win; property: "sqy"; to: 1; duration: 640; easing.type: Easing.OutCubic }
         }
     }
     readonly property real uiScale: cfg.scale !== undefined ? Math.max(0.6, Math.min(1.6, cfg.scale)) : 1.0
@@ -212,12 +212,12 @@ Window {
 
     property real bodyW: targetW
     property real bodyH: targetH
-    Behavior on bodyW { SpringAnimation { spring: 3.0; damping: 0.30; epsilon: 0.2 } }
-    Behavior on bodyH { SpringAnimation { spring: win.notch ? 2.5 : 3.2; damping: win.notch ? 0.22 : 0.28; mass: win.notch ? 1.15 : 1.0; epsilon: 0.2 } }
+    Behavior on bodyW { SpringAnimation { spring: 3.0; damping: 0.55; epsilon: 0.2 } }
+    Behavior on bodyH { SpringAnimation { spring: win.notch ? 2.5 : 3.2; damping: win.notch ? 0.45 : 0.5; mass: win.notch ? 1.15 : 1.0; epsilon: 0.2 } }
 
     readonly property real hideOffset: shown ? 0 : -(bodyH + 40)
     property real dy: hideOffset
-    Behavior on dy { NumberAnimation { duration: 300; easing.type: win.shown ? Easing.OutBack : Easing.InCubic; easing.overshoot: 1.2 } }
+    Behavior on dy { NumberAnimation { duration: 340; easing.type: win.shown ? Easing.OutCubic : Easing.InCubic } }
     readonly property bool settledHidden: !shown && dy <= hideOffset + 0.5
 
     // Platz für Schatten (Notch: mehr bei hartem Schatten / Leuchten)
@@ -854,7 +854,7 @@ Window {
                     }
                     SequentialAnimation on scale {
                         running: bannerView.active
-                        NumberAnimation { from: 0.3; to: 1; duration: 520; easing.type: Easing.OutBack; easing.overshoot: 2 }
+                        NumberAnimation { from: 0.3; to: 1; duration: 620; easing.type: Easing.OutCubic }
                     }
                 }
                 Column {

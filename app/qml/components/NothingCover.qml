@@ -21,7 +21,7 @@ Item {
         opacity: nc.eff === "dots" ? 1 : 0
         scale: nc.eff === "dots" ? 1 : 0.85
         Behavior on opacity { NumberAnimation { duration: 260 } }
-        Behavior on scale { SpringAnimation { spring: 4; damping: 0.3 } }
+        Behavior on scale { SpringAnimation { spring: 4; damping: 0.55 } }
         source: nc.source
         dotColor: nc.fg
         background: nc.bg

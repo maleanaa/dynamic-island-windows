@@ -20,7 +20,7 @@ Rectangle {
     border.color: sel ? tile.owner.selColor : (tileHover.hovered ? Qt.lighter(tile.owner.lineColor, 1.6) : tile.owner.lineColor)
     scale: tileTap.pressed ? 0.96 : 1
     Behavior on border.color { ColorAnimation { duration: 160 } }
-    Behavior on scale { SpringAnimation { spring: 6; damping: 0.3 } }
+    Behavior on scale { SpringAnimation { spring: 6; damping: 0.55 } }
 
     // Mini-Island: Fläche, Kante, Schatten/Leuchten und kompakter Aufbau des Designs
     readonly property color solidC: tile.dd.solid === "tonal" ? Designs.mix("#141218", tile.acc, 0.2) : tile.dd.solid

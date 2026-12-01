@@ -23,7 +23,7 @@ Rectangle {
     border.width: 1
     border.color: kind === "solid" ? fg : (hover.hovered && enabledState ? tone : (kind === "danger" ? accent : line))
     scale: tap.pressed && enabledState ? 0.95 : 1
-    Behavior on scale { SpringAnimation { spring: 6; damping: 0.3 } }
+    Behavior on scale { SpringAnimation { spring: 6; damping: 0.55 } }
     Behavior on border.color { ColorAnimation { duration: 150 } }
     Behavior on opacity { NumberAnimation { duration: 200 } }
 

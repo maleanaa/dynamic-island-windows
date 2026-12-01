@@ -40,7 +40,7 @@ Item {
                         NumberAnimation { duration: 140 }
                     }
                 }
-                Behavior on scale { enabled: di.animate; NumberAnimation { duration: 220; easing.type: Easing.OutBack } }
+                Behavior on scale { enabled: di.animate; NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
                 Behavior on color { ColorAnimation { duration: 250 } }
             }
         }

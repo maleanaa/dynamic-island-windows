@@ -73,7 +73,7 @@ Item {
         color: ac.accent
         transformOrigin: Item.Bottom
         rotation: Math.max(0, ac.seconds) * 6
-        Behavior on rotation { RotationAnimation { direction: RotationAnimation.Clockwise; duration: 220; easing.type: Easing.OutBack } }
+        Behavior on rotation { RotationAnimation { direction: RotationAnimation.Clockwise; duration: 300; easing.type: Easing.OutCubic } }
     }
     Rectangle {
         width: Math.max(3, ac.size * 0.13)

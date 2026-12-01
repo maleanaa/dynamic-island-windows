@@ -31,7 +31,7 @@ Rectangle {
         PauseAnimation { duration: 55 * card.order }
         ParallelAnimation {
             NumberAnimation { target: card; property: "opacity"; to: 1; duration: 300 }
-            NumberAnimation { target: card; property: "ty"; to: 0; duration: 480; easing.type: Easing.OutBack }
+            NumberAnimation { target: card; property: "ty"; to: 0; duration: 560; easing.type: Easing.OutCubic }
         }
     }
 
