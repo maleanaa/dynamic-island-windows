@@ -73,7 +73,7 @@ Write-Host "Fertig: $dist" -ForegroundColor Green
 
 # ------------------------------------------------------------ Inno Setup
 $iscc = $null
-foreach ($c in @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe")) {
+foreach ($c in @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe", "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe")) {
     if ($c -and (Test-Path $c)) { $iscc = $c; break }
 }
 if ($iscc) {
