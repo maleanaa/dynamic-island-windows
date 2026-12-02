@@ -19,7 +19,7 @@ from PySide6.QtCore import QObject, Property, QTimer, Signal, Slot
 
 from .settings import CONFIG_DIR
 
-APP_VERSION = "1.6.2"
+APP_VERSION = "1.6.3"
 DEFAULT_REPO = "maleanaa/dynamic-island-windows"
 UA = {"User-Agent": "dynamic-island-windows/1.0", "Accept": "application/vnd.github+json"}
 REPO_RE = re.compile(r"^(?:https?://github\.com/)?([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?/?$")
