@@ -108,49 +108,6 @@ Window {
         }
     }
 
-    // Einblend-Animation: ein Punkt fällt von oben herunter
-    // und wird zur immer breiter werdenden Bar
-    property bool introing: false
-    property real introY: 0
-    property real introSX: 1
-    property real introSY: 1
-    property real iSx0: 0.12
-    property real iSy0: 0.7
-    property bool prevShown: false
-
-    function startIntro() {
-        var d = Math.min(30, Math.max(18, bodyH * 0.72))
-        iSx0 = d / Math.max(1, bodyW)
-        iSy0 = d / Math.max(1, bodyH)
-        introing = true
-        dy = 0
-        introY = -(bodyH + 60)
-        introSX = iSx0
-        introSY = iSy0
-        introAnim.restart()
-    }
-    onShownChanged: {
-        if (shown && !prevShown) startIntro()
-        else if (!shown) {
-            introAnim.stop()
-            introing = false
-            introY = 0
-            introSX = 1
-            introSY = 1
-        }
-        prevShown = shown
-    }
-    SequentialAnimation {
-        id: introAnim
-        NumberAnimation { target: win; property: "introY"; to: 0; duration: 240; easing.type: Easing.InQuad }
-        ParallelAnimation {
-            NumberAnimation { target: win; property: "introSX"; to: 1; duration: 560; easing.type: Easing.OutCubic }
-            NumberAnimation { target: win; property: "introSY"; to: 1; duration: 400; easing.type: Easing.OutCubic }
-        }
-        ScriptAction { script: { win.introing = false; win.introY = 0; win.introSX = 1; win.introSY = 1 } }
-    }
-    Component.onCompleted: if (shown) startIntro()
-
     readonly property real uiScale: cfg.scale !== undefined ? Math.max(0.6, Math.min(1.6, cfg.scale)) : 1.0
     readonly property bool notch: false
     readonly property bool dotAnim: cfg.dotAnim !== false
@@ -256,7 +213,7 @@ Window {
 
     readonly property real hideOffset: shown ? 0 : -(bodyH + 40)
     property real dy: hideOffset
-    Behavior on dy { enabled: !win.introing; NumberAnimation { duration: 340; easing.type: win.shown ? Easing.OutCubic : Easing.InCubic } }
+    Behavior on dy { NumberAnimation { duration: 340; easing.type: win.shown ? Easing.OutCubic : Easing.InCubic } }
     readonly property bool settledHidden: !shown && dy <= hideOffset + 0.5
 
     // Platz für Schatten (Notch: mehr bei hartem Schatten / Leuchten)
@@ -409,9 +366,6 @@ Window {
         height: win.height / win.uiScale
         scale: win.uiScale
         transformOrigin: Item.TopLeft
-        y: win.introY
-        transform: Scale { origin.x: win.cx; origin.y: win.topY
-            xScale: win.introSX; yScale: win.introSY }
 
         NothingBackground {
             anchors.fill: parent
