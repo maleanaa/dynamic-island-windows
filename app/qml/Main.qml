@@ -5,33 +5,28 @@ import "components"
 import "components/DotIcons.js" as D
 import "components/Designs.js" as Designs
 
-// Dynamic Island für Windows – Nothing-OS-Design
+// Dynamic Island für Windows – Clay Edition
 Window {
     id: win
     flags: Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool | Qt.NoDropShadowWindowHint
     color: "transparent"
     title: "Dynamic Island"
 
-    // ================================================================ Theme (Nothing OS)
+    // ================================================================ Clay Design System
     readonly property var cfg: islandSettings.data
-    // Design (Einstellungen → Design) – siehe components/Designs.js. "Nothing" ist das Original
-    // dieser Version und behält exakt seine Farben (inkl. hellem Thema und eigener Akzentfarbe).
-    // Cover-Reaktion: jedes Design übernimmt etwas aus den fünf Hauptfarben des Covers
-    // (Aurora-Fluss, Kanten, Akzente, Schatten, Titelleiste, Sonne …) – siehe Designs.withCover
-    // als Text-Schlüssel, damit das Design nur neu berechnet wird, wenn sich die Farben wirklich ändern
+    // Einzige Designidentität: Clay. Cover-Palette wird als Akzent-/Kartenfarbe verwendet;
+    // die Covergrafik selbst bleibt unverändert.
     readonly property string coverKey: (cfg.tintFromCover !== false && hasPlayer && media.state.palette && media.state.palette.length)
         ? Array.prototype.join.call(media.state.palette, ",") : ""
     readonly property var coverPal: coverKey !== "" ? coverKey.split(",") : []
     readonly property bool coverOn: coverPal.length > 0
-    readonly property var dsBase: Designs.get(cfg.design)
-    // Benutzerdefinierte Glas-Farben (glassA/glassB) überschreiben Design- und Cover-Palette
-    readonly property var ds: Designs.withGlass(Designs.withCover(dsBase, coverPal), cfg.glassA, cfg.glassB)
+    readonly property var dsBase: Designs.get("clay")
+    readonly property var ds: Designs.withCover(dsBase, coverPal)
     readonly property bool coverFlow: ds.flow !== undefined && ds.flow.length >= 2
-    readonly property bool nothing: ds.key === "nothing"
-    readonly property bool light: nothing && cfg.theme === "light"
-    readonly property color designAccent: ds.accent === "" ? (media.state.accent ? media.state.accent : "#0a84ff")
-        : ds.accent === "dynamic" ? Designs.lift(media.state.accent ? media.state.accent : "#a8c7fa", 0.30) : ds.accent
-    // Nothing: ohne Musik die eigene Akzentfarbe, mit Musik Punkt und Kante in Cover-Farbe
+    readonly property bool nothing: false
+    readonly property bool light: false
+    readonly property color designAccent: coverOn ? ds.accent : (cfg.accent ? cfg.accent : ds.accent)
+    // Clay: Akzentfarbe folgt bei aktiver Wiedergabe der Cover-Palette
     readonly property color red: nothing ? (coverOn ? (light ? Designs.darken(ds.accent, 0.2) : ds.accent)
         : (cfg.accent ? cfg.accent : "#D71921")) : designAccent
     readonly property color accent: red
@@ -43,7 +38,7 @@ Window {
     readonly property color line: light ? "#D6D6D6" : (nothing ? "#222222"
         : (ds.line !== "transparent" ? ds.line : Qt.rgba(fg.r, fg.g, fg.b, 0.12)))
     readonly property color rim: nothing ? (coverOn ? ds.rim : line) : (ds.rimWidth > 0 ? ds.rim : "transparent")
-    readonly property color onAccent: nothing ? (coverOn ? Designs.onColor(red) : "#ffffff") : (ds.onAccent === "auto" ? Designs.onColor(red) : ds.onAccent)
+    readonly property color onAccent: Designs.onColor(red)
     readonly property color okColor: nothing ? fg : ds.ok
     readonly property color warnColor: nothing ? red : ds.warn
     readonly property color dangerColor: nothing ? red : ds.danger
@@ -112,8 +107,52 @@ Window {
             NumberAnimation { target: win; property: "sqy"; to: 1; duration: 640; easing.type: Easing.OutCubic }
         }
     }
+
+    // Einblend-Animation: ein Punkt fällt von oben herunter
+    // und wird zur immer breiter werdenden Bar
+    property bool introing: false
+    property real introY: 0
+    property real introSX: 1
+    property real introSY: 1
+    property real iSx0: 0.12
+    property real iSy0: 0.7
+    property bool prevShown: false
+
+    function startIntro() {
+        var d = Math.min(30, Math.max(18, bodyH * 0.72))
+        iSx0 = d / Math.max(1, bodyW)
+        iSy0 = d / Math.max(1, bodyH)
+        introing = true
+        dy = 0
+        introY = -(bodyH + 60)
+        introSX = iSx0
+        introSY = iSy0
+        introAnim.restart()
+    }
+    onShownChanged: {
+        if (shown && !prevShown) startIntro()
+        else if (!shown) {
+            introAnim.stop()
+            introing = false
+            introY = 0
+            introSX = 1
+            introSY = 1
+        }
+        prevShown = shown
+    }
+    SequentialAnimation {
+        id: introAnim
+        NumberAnimation { target: win; property: "introY"; to: 0; duration: 240; easing.type: Easing.InQuad }
+        ParallelAnimation {
+            NumberAnimation { target: win; property: "introSX"; to: 1; duration: 560; easing.type: Easing.OutCubic }
+            NumberAnimation { target: win; property: "introSY"; to: 1; duration: 400; easing.type: Easing.OutCubic }
+        }
+        ScriptAction { script: { win.introing = false; win.introY = 0; win.introSX = 1; win.introSY = 1 } }
+    }
+    Component.onCompleted: if (shown) startIntro()
+
     readonly property real uiScale: cfg.scale !== undefined ? Math.max(0.6, Math.min(1.6, cfg.scale)) : 1.0
-    readonly property bool notch: cfg.shape === "notch"
+    readonly property bool notch: false
     readonly property bool dotAnim: cfg.dotAnim !== false
 
     FontLoader { id: monoFont; source: Qt.resolvedUrl("../fonts/SpaceMono-Regular.ttf") }
@@ -217,7 +256,7 @@ Window {
 
     readonly property real hideOffset: shown ? 0 : -(bodyH + 40)
     property real dy: hideOffset
-    Behavior on dy { NumberAnimation { duration: 340; easing.type: win.shown ? Easing.OutCubic : Easing.InCubic } }
+    Behavior on dy { enabled: !win.introing; NumberAnimation { duration: 340; easing.type: win.shown ? Easing.OutCubic : Easing.InCubic } }
     readonly property bool settledHidden: !shown && dy <= hideOffset + 0.5
 
     // Platz für Schatten (Notch: mehr bei hartem Schatten / Leuchten)
@@ -370,6 +409,9 @@ Window {
         height: win.height / win.uiScale
         scale: win.uiScale
         transformOrigin: Item.TopLeft
+        y: win.introY
+        transform: Scale { origin.x: win.cx; origin.y: win.topY
+            xScale: win.introSX; yScale: win.introSY }
 
         NothingBackground {
             anchors.fill: parent
@@ -439,10 +481,7 @@ Window {
                 running: win.visible
             }
 
-            HoverHandler {
-                id: islandHover
-                onHoveredChanged: if (hovered && win.ds.squish) squishAnim.restart()
-            }
+            HoverHandler { id: islandHover }
             // Clay: beim Aufklappen einmal durchkneten
             Connections {
                 target: win

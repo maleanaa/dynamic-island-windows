@@ -17,7 +17,7 @@ Rectangle {
     width: parent ? parent.width : 400
     height: col.implicitHeight + 58
     radius: 20
-    // Fläche passend zum Thema: dunkles Theme -> leichter Schleier, helles -> fast weiß
+    // Helle, leicht transluzente Clay-Karte auf der Lavendel-Grundfläche
     color: Designs.lum(card.fg) > 0.4 ? Qt.rgba(1, 1, 1, 0.05) : Qt.rgba(1, 1, 1, 0.72)
     border.width: 1
     border.color: card.line

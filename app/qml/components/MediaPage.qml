@@ -1,7 +1,7 @@
 import QtQuick
 
-// Medien-Player (Liquid-Glass-Redesign): Cover mit Akzent-Glow,.typografische Hierarchie,
-// Wellen-Fortschritt (audio-reactiv), Songtext, Glass-Pill-Transport
+// Clay-Medienplayer: großzügiges Cover, klare Typohierarchie,
+// audio-reaktiver Fortschritt, Songtext und plastische Transport-Kapsel
 Item {
     id: page
     property var host
@@ -116,7 +116,7 @@ Item {
                 mode: page.host.cfg.cover || "dots"
                 spinning: page.isPlaying
                 fg: page.host.fg
-                bg: page.host.light ? "#e9e9e9" : "#0d0d0d"
+                bg: page.host.bg
                 accent: page.accent
             }
         }
@@ -277,7 +277,7 @@ Item {
                 animate: false
             }
 
-            // --- Transport: Glass-Pill ---
+            // --- Transport: Clay-Pill ---
             Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: page.progY + 33
@@ -287,9 +287,12 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     radius: height / 2
-                    color: Qt.rgba(page.host.fg.r, page.host.fg.g, page.host.fg.b, page.host.light ? 0.05 : 0.07)
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: page.host.cardHi("transport", false) }
+                        GradientStop { position: 1.0; color: page.host.cardLo("transport", false) }
+                    }
                     border.width: 1
-                    border.color: Qt.rgba(page.accent.r, page.accent.g, page.accent.b, 0.18)
+                    border.color: Qt.rgba(page.accent.r, page.accent.g, page.accent.b, 0.24)
                 }
                 // dezenter Akzent-Glow am Pills-Inneren
                 Rectangle {

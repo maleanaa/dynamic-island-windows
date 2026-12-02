@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Window
 import "Designs.js" as Designs
 
-// Einstellungen im Nothing-Stil (Rechtsklick auf die Island)
+// Clay-Einstellungen (Rechtsklick auf die Island)
 Window {
     id: sw
     property var host
@@ -16,24 +16,16 @@ Window {
     color: sw.bg
 
     readonly property var cfg: islandSettings.data
-    // Design des Fensters folgt dem aktuellen Island-Design: Akzent aus der Design-Spec
-    // (stabil, ohne Cover-Flackern), Helligkeit aus der Design-Schriftfarbe.
-    readonly property var dsBase: Designs.get(sw.cfg.design || "nothing")
-    readonly property bool nothing: dsBase.key === "nothing"
-    readonly property bool light: nothing ? sw.cfg.theme === "light" : Designs.lum(dsBase.fg) > 0.4
-    readonly property color bg: light ? "#F2F2F2" : "#000000"
-    readonly property color fg: light ? "#0A0A0A" : "#FFFFFF"
-    readonly property color fg2: light ? "#5C5C5C" : "#9A9A9A"
-    readonly property color line: light ? "#D4D4D4" : "#222222"
-    readonly property color dim: light ? "#D0D0D0" : "#262626"
-    readonly property color red: {
-        var a = sw.dsBase.accent || ""
-        if (a === "" || a === "dynamic") {
-            a = (sw.dsBase.flow && sw.dsBase.flow.length) ? sw.dsBase.flow[0]
-                : (sw.cfg.accent ? sw.cfg.accent : "#D71921")
-        }
-        return a
-    }
+    // Einstellungen verwenden dieselbe Clay-Farbwelt wie die Island.
+    readonly property var dsBase: Designs.get("clay")
+    readonly property bool nothing: false
+    readonly property bool light: true
+    readonly property color bg: "#E9E6F2"
+    readonly property color fg: "#302B43"
+    readonly property color fg2: "#716A83"
+    readonly property color line: "#D5CDE3"
+    readonly property color dim: "#D5CDE3"
+    readonly property color red: sw.cfg.accent || sw.dsBase.accent
     readonly property color danger: light ? "#C62828" : "#ff453a"
     readonly property string mono: host ? host.mono : "Consolas"
     readonly property string uiFont: host ? host.uiFont : ""
@@ -51,41 +43,6 @@ Window {
         run = true
     }
     onVisibleChanged: if (!visible) { run = false; cityField.text = ""; weather.clearSearch() }
-
-    // ------------------------------------------------------------ Design-Profile (Liquid Glass & Co.)
-    readonly property var profileNames: {
-        var p = sw.cfg.profiles
-        return p ? Object.keys(p).sort() : []
-    }
-    function saveProfile() {
-        var name = profField.text.trim()
-        if (name === "") return
-        var c = sw.cfg
-        var p = {}
-        var old = c.profiles || {}
-        for (var k in old) p[k] = old[k]
-        p[name] = {
-            "design": c.design || "nothing", "theme": c.theme || "dark", "accent": c.accent || "",
-            "bgOpacity": c.bgOpacity !== undefined ? c.bgOpacity : 1.0,
-            "tintFromCover": c.tintFromCover !== false,
-            "glassA": c.glassA || "", "glassB": c.glassB || "",
-            "glassFx": c.glassFx !== false, "glassIntensity": c.glassIntensity !== undefined ? c.glassIntensity : 0.7,
-            "glassGlow": c.glassGlow !== undefined ? c.glassGlow : 1.0, "glassPulse": c.glassPulse !== false
-        }
-        islandSettings.set("profiles", p)
-        profField.text = ""
-    }
-    function applyProfile(name) {
-        var p = (sw.cfg.profiles || {})[name]
-        if (!p) return
-        for (var k in p) islandSettings.set(k, p[k])
-    }
-    function deleteProfile(name) {
-        var p = {}
-        var old = sw.cfg.profiles || {}
-        for (var k in old) if (k !== name) p[k] = old[k]
-        islandSettings.set("profiles", p)
-    }
 
     Flickable {
         anchors.fill: parent
@@ -148,37 +105,36 @@ Window {
                 }
             }
 
-            // ------------------------------------------------ Design
+            // ------------------------------------------------ Clay identity
             NCard {
-                title: "Design"; order: 1; run: sw.run; mono: sw.mono; fg: sw.fg; line: sw.line; accent: sw.red
-                DesignPicker {
-                    width: parent.width
-                    current: sw.cfg.design || "nothing"
-                    textColor: sw.fg
-                    subColor: sw.fg2
-                    tileColor: Qt.rgba(sw.fg.r, sw.fg.g, sw.fg.b, 0.04)
-                    lineColor: sw.line
-                    selColor: sw.red
-                    onPicked: (key) => islandSettings.set("design", key)
-                }
+                title: "Clay Studio"; order: 1; run: sw.run; mono: sw.mono; fg: sw.fg; line: sw.line; accent: sw.red
                 Text {
                     width: parent.width
                     wrapMode: Text.WordWrap
                     color: sw.fg2
-                    font.pixelSize: 11
-                    text: "Das Design ändert Aufbau, Farben, Schrift, Uhr, Icons, Karten und Navigation der Island. "
-                        + "Helles Thema, eigene Akzentfarbe und Punkt-Cover gehören zum Nothing-Design. "
-                        + "Läuft Musik, nimmt jedes Design etwas aus den fünf Hauptfarben des Covers auf "
-                        + "(z. B. Aurora leuchtet im Cover-Farbverlauf, Neon-Röhren, Nothing-Punkt, Retro-Titelleiste)."
+                    font.pixelSize: 12
+                    text: "Ein einheitliches Clay-Design mit weichen, plastischen Oberflächen, sanften Lichtkanten und mehrschichtigen Schatten. Die Oberfläche bleibt ruhig und kontrastreich; Musik-Cover liefern ausschließlich dynamische Akzentfarben."
+                }
+                Row {
+                    width: parent.width
+                    spacing: 8
+                    Repeater {
+                        model: ["#E9E6F2", "#F6F0FA", "#7357C8", "#4E9BAA", "#E7F2ED", "#F6C98B"]
+                        delegate: Rectangle {
+                            required property string modelData
+                            width: 30; height: 30; radius: 11
+                            color: modelData
+                            border.width: 1; border.color: "#D5CDE3"
+                        }
+                    }
                 }
                 Item {
-                    width: parent.width; height: 44
+                    width: parent.width; height: 42
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
-                        width: parent.width - 70
-                        spacing: 3
-                        NLabel { mono: sw.mono; text: "Farben vom Musik-Cover"; color: sw.fg }
-                        Text { width: parent.width; text: "Design passt sich dem laufenden Cover an"; color: sw.fg2; font.pixelSize: 11; elide: Text.ElideRight }
+                        width: parent.width - 70; spacing: 2
+                        NLabel { mono: sw.mono; text: "Dynamische Coverfarben"; color: sw.fg }
+                        Text { width: parent.width; text: "Akzente passen sich dem Albumcover an"; color: sw.fg2; font.pixelSize: 11 }
                     }
                     NToggle {
                         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
@@ -189,171 +145,17 @@ Window {
                 }
             }
 
-            // ------------------------------------------------ Liquid Glass
-            NCard {
-                title: "Liquid Glass"; order: 1; run: sw.run; mono: sw.mono; fg: sw.fg; line: sw.line; accent: sw.red
-                visible: Designs.isGlass(sw.cfg.design || "nothing")
-                Text {
-                    width: parent.width
-                    wrapMode: Text.WordWrap
-                    color: sw.fg2
-                    font.pixelSize: 11
-                    text: "Die Glass-Designs zeigen eine fließende, mehrfarbige Glasfläche mit weichen "
-                        + "Farbfeldern und Specular-Licht. Die Farben kommen vom Design, vom Musik-Cover "
-                        + "oder – wenn unten gesetzt – von deinen eigenen Farben."
-                }
-                Item {
-                    width: parent.width; height: 32
-                    Column {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: parent.width - 70
-                        spacing: 2
-                        NLabel { mono: sw.mono; text: "Licht-Felder und Schimmer"; color: sw.fg }
-                        Text { width: parent.width; text: "Farbfelder, Glanz und pulsender Schein"; color: sw.fg2; font.pixelSize: 11; elide: Text.ElideRight }
-                    }
-                    NToggle {
-                        anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                        fg: sw.fg; line: sw.line; accent: sw.red
-                        checked: sw.cfg.glassFx !== false
-                        onToggled: (v) => islandSettings.set("glassFx", v)
-                    }
-                }
-                Item {
-                    width: parent.width; height: 32
-                    Column {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: parent.width - 70
-                        spacing: 2
-                        NLabel { mono: sw.mono; text: "Beat-Puls bei Musik"; color: sw.fg }
-                        Text { width: parent.width; text: "Farbfelder atmen leicht im Takt der Wiedergabe"; color: sw.fg2; font.pixelSize: 11; elide: Text.ElideRight }
-                    }
-                    NToggle {
-                        anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                        fg: sw.fg; line: sw.line; accent: sw.red
-                        checked: sw.cfg.glassPulse !== false
-                        onToggled: (v) => islandSettings.set("glassPulse", v)
-                    }
-                }
-                NSlider {
-                    width: parent.width; mono: sw.mono; fg: sw.fg; dim: sw.dim; accent: sw.red
-                    label: "Intensität"; from: 0; to: 1; step: 0.05
-                    valueText: Math.round(value * 100) + "%"
-                    value: sw.cfg.glassIntensity !== undefined ? sw.cfg.glassIntensity : 0.7
-                    onMoved: (v) => islandSettings.set("glassIntensity", v)
-                }
-                NSlider {
-                    width: parent.width; mono: sw.mono; fg: sw.fg; dim: sw.dim; accent: sw.red
-                    label: "Glow"; from: 0.3; to: 1.6; step: 0.05
-                    valueText: Math.round(value * 100) + "%"
-                    value: sw.cfg.glassGlow !== undefined ? sw.cfg.glassGlow : 1.0
-                    onMoved: (v) => islandSettings.set("glassGlow", v)
-                }
-                NLabel { mono: sw.mono; text: "Eigene Farben (optional)"; color: sw.fg }
-                Row {
-                    width: parent.width; spacing: 10
-                    NField {
-                        id: glassAField
-                        width: (parent.width - 10) / 2; mono: sw.mono; fg: sw.fg; fg2: sw.fg2; line: sw.line; accent: sw.red
-                        placeholder: "Farbe A  z. B. #7c6cff"
-                        Component.onCompleted: glassAField.text = sw.cfg.glassA || ""
-                        onTextEdited: glassADebounce.restart()
-                        onAccepted: islandSettings.set("glassA", glassAField.text)
-                    }
-                    NField {
-                        id: glassBField
-                        width: (parent.width - 10) / 2; mono: sw.mono; fg: sw.fg; fg2: sw.fg2; line: sw.line; accent: sw.red
-                        placeholder: "Farbe B  z. B. #38bdf8"
-                        Component.onCompleted: glassBField.text = sw.cfg.glassB || ""
-                        onTextEdited: glassBDebounce.restart()
-                        onAccepted: islandSettings.set("glassB", glassBField.text)
-                    }
-                }
-                Timer { id: glassADebounce; interval: 700; onTriggered: islandSettings.set("glassA", glassAField.text) }
-                Timer { id: glassBDebounce; interval: 700; onTriggered: islandSettings.set("glassB", glassBField.text) }
-                Text {
-                    width: parent.width
-                    wrapMode: Text.WordWrap
-                    color: sw.fg2
-                    font.pixelSize: 11
-                    text: "Leer = Farben vom Design bzw. Cover. Setzt du beide Felder, fließt die Fläche "
-                        + "ruhig zwischen diesen beiden Farben – unabhängig vom Cover."
-                }
-                NLabel { mono: sw.mono; text: "Design-Profile"; color: sw.fg }
-                Row {
-                    width: parent.width; spacing: 10
-                    NField {
-                        id: profField
-                        width: parent.width - 110; mono: sw.mono; fg: sw.fg; fg2: sw.fg2; line: sw.line; accent: sw.red
-                        placeholder: "Profilname, z. B. Fokus"
-                        onAccepted: sw.saveProfile()
-                    }
-                    NButton {
-                        width: 100; text: "Speichern"
-                        mono: sw.mono; fg: sw.fg; bg: sw.bg; line: sw.line; accent: sw.red
-                        onClicked: sw.saveProfile()
-                    }
-                }
-                Repeater {
-                    model: sw.profileNames
-                    delegate: Item {
-                        required property string modelData
-                        width: parent.width; height: 34
-                        NLabel {
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: parent.width - 170
-                            elide: Text.ElideRight
-                            mono: sw.mono; text: modelData; color: sw.fg
-                        }
-                        NButton {
-                            anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                            width: 70; text: "Laden"
-                            mono: sw.mono; fg: sw.fg; bg: sw.bg; line: sw.line; accent: sw.red
-                            onClicked: sw.applyProfile(modelData)
-                        }
-                        NButton {
-                            anchors.right: parent.right; anchors.rightMargin: 78
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: 70; text: "Löschen"; kind: "danger"
-                            mono: sw.mono; fg: sw.fg; bg: sw.bg; line: sw.line; accent: sw.danger
-                            onClicked: sw.deleteProfile(modelData)
-                        }
-                    }
-                }
-                Text {
-                    visible: sw.profileNames.length === 0
-                    width: parent.width
-                    wrapMode: Text.WordWrap
-                    color: sw.fg2
-                    font.pixelSize: 11
-                    text: "Noch keine Profile. Ein Profil merkt sich Design, Farben, Deckkraft und alle Glass-Einstellungen."
-                }
-            }
-
             // ------------------------------------------------ Darstellung
             NCard {
                 title: "Darstellung"; order: 1; run: sw.run; mono: sw.mono; fg: sw.fg; line: sw.line; accent: sw.red
-                NLabel { mono: sw.mono; text: "Thema"; color: sw.fg2 }
-                NSegmented {
-                    width: parent.width; mono: sw.mono; fg: sw.fg; bg: sw.bg; line: sw.line
-                    options: [{ key: "dark", label: "Dunkel" }, { key: "light", label: "Hell" }]
-                    current: sw.cfg.theme || "dark"
-                    onPicked: (k) => islandSettings.set("theme", k)
-                }
-                NLabel { mono: sw.mono; text: "Form"; color: sw.fg2 }
-                NSegmented {
-                    width: parent.width; mono: sw.mono; fg: sw.fg; bg: sw.bg; line: sw.line
-                    options: [{ key: "pill", label: "Pille" }, { key: "notch", label: "Notch" }]
-                    current: sw.cfg.shape || "pill"
-                    onPicked: (k) => islandSettings.set("shape", k)
-                }
                 NLabel { mono: sw.mono; text: "Akzent"; color: sw.fg2 }
                 Row {
                     spacing: 12
                     Repeater {
-                        model: ["#D71921", "#FF5A1F", "#FFC800", "#3DDC84", "#3D7BFF", sw.light ? "#0A0A0A" : "#FFFFFF"]
+                        model: ["#7357C8", "#4E9BAA", "#D77B91", "#287A68", "#D59B55", "#8B79B8"]
                         Item {
                             required property string modelData
-                            readonly property bool sel: (sw.cfg.accent || "#D71921").toLowerCase() === modelData.toLowerCase()
+                            readonly property bool sel: (sw.cfg.accent || "#7357C8").toLowerCase() === modelData.toLowerCase()
                             width: 30; height: 30
                             Rectangle {
                                 anchors.centerIn: parent
@@ -476,7 +278,7 @@ Window {
                         width: parent.width - 70
                         spacing: 3
                         NLabel { mono: sw.mono; text: "Audio-Reaktion"; color: sw.fg }
-                        Text { width: parent.width; text: "Fortschrittsbalken als Welle + Glass-Puls nach echtem Pegel"; color: sw.fg2; font.pixelSize: 11; elide: Text.ElideRight }
+                        Text { width: parent.width; text: "Fortschrittsbalken als Welle + dezente Clay-Reaktion auf den Audiopegel"; color: sw.fg2; font.pixelSize: 11; elide: Text.ElideRight }
                     }
                     NToggle {
                         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter

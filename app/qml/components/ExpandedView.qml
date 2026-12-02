@@ -499,7 +499,7 @@ Item {
         }
     }
 
-    // ============================================================ Navigationsleiste unten (Material You)
+    // ============================================================ Schwebende Clay-Navigationsleiste
     Rectangle {
         id: navBar
         visible: view.lay === "bottomnav"
@@ -508,8 +508,13 @@ Item {
         height: 54
         y: parent.height - height - 10
         radius: 27
-        color: Qt.rgba(view.host.red.r, view.host.red.g, view.host.red.b, 0.10)
-        // Clay (navSquish): die Leiste wird beim Tabwechsel kurz in die Breite gedrückt
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: view.host.cardHi("navigation", false) }
+            GradientStop { position: 1.0; color: view.host.cardLo("navigation", false) }
+        }
+        border.width: 1
+        border.color: Qt.rgba(view.host.red.r, view.host.red.g, view.host.red.b, 0.22)
+        // Clay: die Leiste wird beim Tabwechsel kurz in die Breite gedrückt
         property real nk: 0
         SequentialAnimation on nk {
             id: navKnead
@@ -542,7 +547,7 @@ Item {
                         height: 26
                         width: parent.on ? 54 : 26
                         radius: 13
-                        color: Qt.rgba(view.host.red.r, view.host.red.g, view.host.red.b, parent.on ? 0.36 : 0)
+                        color: Qt.rgba(view.host.red.r, view.host.red.g, view.host.red.b, parent.on ? 0.20 : 0)
                         Behavior on width { SpringAnimation { spring: 4.5; damping: 0.55 } }
                         Behavior on color { ColorAnimation { duration: 200 } }
                     }
