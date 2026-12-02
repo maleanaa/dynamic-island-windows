@@ -2,8 +2,8 @@ import QtQuick
 import "Designs.js" as Designs
 import "Icons.js" as Icons
 
-// Icon im Stil des Designs: 9x9-Punkt-Glyphe (Nothing) oder Vektor-Icon (alle anderen Designs).
-// Gleiche Eigenschaften wie DotGlyph, damit alle Stellen ohne Änderung funktionieren.
+// Icon im Clay-Stil: Vektor-Icon (Punkt-Glyphen wurden mit den anderen Designs entfernt).
+// Gleiche Eigenschaften wie bisher, damit alle Stellen ohne Änderung funktionieren.
 Item {
     id: di
     property string name: "close"
@@ -13,7 +13,6 @@ Item {
     property bool animate: true
 
     readonly property var ds: Designs.get(islandSettings.data.design)
-    readonly property bool dots: ds.dots
     // Punkt-Glyphe -> Vektor-Pfad (gefüllt: Play/Pause/Skip/Blitz)
     readonly property var map: ({
         "sun": Icons.sun, "moon": Icons.moon, "cloud": Icons.cloud, "partly": Icons.cloudSun, "partlyN": Icons.cloudMoon,
@@ -31,16 +30,8 @@ Item {
     width: size
     height: size
 
-    DotGlyph {
-        visible: di.dots
-        name: di.dots ? di.name : "close"
-        color: di.color
-        size: di.size
-        offOpacity: di.offOpacity
-        animate: di.animate
-    }
     Icon {
-        visible: !di.dots && di.name !== "untis"
+        visible: di.name !== "untis"
         anchors.fill: parent
         path: di.map[di.name] || ""
         color: di.color
@@ -48,7 +39,7 @@ Item {
         stroke: di.size < 15 ? 2.2 : 1.9
     }
     Image {
-        visible: !di.dots && di.name === "untis"
+        visible: di.name === "untis"
         anchors.fill: parent
         source: "untis.png"
         sourceSize: Qt.size(44, 44)

@@ -63,6 +63,8 @@ def main():
     audio = AudioLevel()
     wm = WindowWatcher()
     wm.media = media
+    media.stateChanged.connect(
+        lambda: audio.set_playing((media.state or {}).get("status") == "Playing"))
     if app.screens():
         wm.setScreens(app.screens())
     app.screenAdded.connect(lambda _s: wm.setScreens(app.screens()))

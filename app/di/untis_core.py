@@ -157,7 +157,13 @@ class UntisClient:
     # ------------------------------------------------------------ HTTP
     def _opener(self):
         jar = http.cookiejar.CookieJar()
-        return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar)), jar
+        try:
+            from .net import SSL_CTX
+        except ImportError:
+            from net import SSL_CTX
+        return urllib.request.build_opener(
+            urllib.request.HTTPCookieProcessor(jar),
+            urllib.request.HTTPSHandler(context=SSL_CTX)), jar
 
     @staticmethod
     def _post(opener, url, method, params, timeout=12):

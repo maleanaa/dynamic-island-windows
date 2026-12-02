@@ -33,6 +33,9 @@ Rectangle {
     border.width: current && host.nothing ? 1 : host.cardBorderW
     border.color: current ? (host.nothing ? host.fg3 : host.red) : host.line
     opacity: ph === "past" ? 0.38 : 1
+    property real liftY: 0
+    Behavior on liftY { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+    transform: Translate { y: card.liftY }
     Behavior on height { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
     Behavior on opacity { NumberAnimation { duration: 400 } }
 
@@ -141,4 +144,6 @@ Rectangle {
         offColor: card.host.dim
         headColor: card.host.red
     }
+
+    HoverHandler { id: cardHover; onHoveredChanged: card.liftY = hovered ? -2.5 : 0 }
 }

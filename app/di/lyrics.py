@@ -12,6 +12,8 @@ import urllib.request
 
 from PySide6.QtCore import QObject, Property, Signal, Slot
 
+from .net import urlopen
+
 LRCLIB = "https://lrclib.net"
 UA = {"User-Agent": "dynamic-island-windows/1.0", "Accept": "application/json"}
 LRC_RE = re.compile(r"\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]\s*(.*)")
@@ -139,7 +141,7 @@ class Lyrics(QObject):
         url = LRCLIB + path + "?" + urllib.parse.urlencode(params)
         req = urllib.request.Request(url, headers=UA)
         try:
-            with urllib.request.urlopen(req, timeout=12) as r:
+            with urlopen(req, timeout=12) as r:
                 return json.loads(r.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             if e.code == 404:

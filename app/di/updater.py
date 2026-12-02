@@ -15,6 +15,8 @@ import time
 import urllib.request
 import zipfile
 
+from .net import urlopen
+
 from PySide6.QtCore import QObject, Property, QTimer, Signal, Slot
 
 from .settings import CONFIG_DIR
@@ -154,7 +156,7 @@ class Updater(QObject):
     @staticmethod
     def _http_json(url):
         req = urllib.request.Request(url, headers=UA)
-        with urllib.request.urlopen(req, timeout=15) as r:
+        with urlopen(req, timeout=15) as r:
             return json.loads(r.read().decode("utf-8"))
 
     def _check_worker(self, repo):
@@ -251,7 +253,7 @@ class Updater(QObject):
 
     def _download(self, url, dest, label="Update"):
         req = urllib.request.Request(url, headers=UA)
-        with urllib.request.urlopen(req, timeout=300) as r:
+        with urlopen(req, timeout=300) as r:
             total = int(r.headers.get("Content-Length") or 0)
             done, last = 0, -1
             with open(dest, "wb") as f:

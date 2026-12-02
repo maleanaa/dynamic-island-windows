@@ -54,3 +54,17 @@ function weather(code, isDay) {
 
 // Herz (Gefällt mir)
 var heart = "M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"
+
+// Wetter-Icon-Name für DotIcon (Clay: nur Vektor-Icons, keine Punkt-Glyphen)
+function weatherName(code, isDay) {
+    if (code === undefined || code === null) return "cloud"
+    if (code === 0) return isDay ? "sun" : "moon"
+    if (code <= 2) return isDay ? "partly" : "partlyN"
+    if (code === 3) return "cloud"
+    if (code === 45 || code === 48) return "fog"
+    if (code >= 51 && code <= 57) return "drizzle"
+    if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return "rain"
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "snow"
+    if (code >= 95) return "thunder"
+    return "cloud"
+}

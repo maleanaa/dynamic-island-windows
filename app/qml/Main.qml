@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Window
 import QtQuick.Effects
 import "components"
-import "components/DotIcons.js" as D
+import "components/Icons.js" as D
 import "components/Designs.js" as Designs
 
 // Dynamic Island für Windows – Clay Edition
@@ -112,6 +112,51 @@ Window {
     readonly property bool notch: false
     readonly property bool dotAnim: cfg.dotAnim !== false
 
+    // Einblend-Animation: ein Punkt fällt von oben und wird zur Bar.
+    // Während introing werden bodyW/bodyH direkt animiert (keine Transform-Tricks).
+    property bool introing: false
+    property real introW: 0
+    property real introH: 0
+    property real contentK: 1
+    property bool prevShown: false
+
+    function startIntro() {
+        var d = Math.min(34, Math.max(20, targetH * 0.8))
+        introing = true
+        contentK = 0
+        introW = d
+        introH = d
+        dy = -(targetH + 40)
+        introAnim.restart()
+    }
+    function finishIntro() {
+        introing = false
+        introW = targetW
+        introH = targetH
+        dy = 0
+    }
+    onShownChanged: {
+        if (shown && !prevShown) startIntro()
+        else if (!shown) {
+            introAnim.stop()
+            introing = false
+            contentK = 1
+            dy = hideOffset
+        }
+        prevShown = shown
+    }
+    SequentialAnimation {
+        id: introAnim
+        ParallelAnimation {
+            NumberAnimation { target: win; property: "dy"; to: 0; duration: 260; easing.type: Easing.InQuad }
+            NumberAnimation { target: win; property: "introW"; to: win.targetW; duration: 640; easing.type: Easing.OutCubic }
+            NumberAnimation { target: win; property: "introH"; to: win.targetH; duration: 460; easing.type: Easing.OutCubic }
+        }
+        NumberAnimation { target: win; property: "contentK"; to: 1; duration: 180; easing.type: Easing.OutCubic }
+        ScriptAction { script: win.finishIntro() }
+    }
+    Component.onCompleted: if (shown) startIntro()
+
     FontLoader { id: monoFont; source: Qt.resolvedUrl("../fonts/SpaceMono-Regular.ttf") }
     FontLoader { id: fl2; source: Qt.resolvedUrl("../fonts/RobotoFlex.ttf") }
     FontLoader { id: fl3; source: Qt.resolvedUrl("../fonts/SpaceGrotesk.ttf") }
@@ -137,7 +182,14 @@ Window {
     readonly property string idleView: cfg.idleView ? cfg.idleView : "weather"
     readonly property bool wantSchool: idleView === "school" || idleView === "schooltime"
     readonly property bool schoolClock: idleView === "schooltime"
-    readonly property bool idleWeather: idleView === "weather" || idleView === "school"
+    readonly property bool idleWeather: idleView === "weather" || idleView === "school" || idleView === "timer"
+    // idleView "timer": läuft ein Timer/Pomodoro, zeigt die kleine Island den Countdown statt des Wetters
+    readonly property bool timerIdle: idleView === "timer" && !!(timer.state && timer.state.phase)
+    function fmtDur(s) {
+        s = Math.max(0, Math.ceil(s || 0))
+        var m = Math.floor(s / 60), r = s % 60
+        return m + ":" + (r < 10 ? "0" : "") + r
+    }
 
     // Untis: laufende bzw. nächste Stunde; nach Schulschluss die erste Stunde des nächsten Schultags
     readonly property var school: {
@@ -206,14 +258,14 @@ Window {
     readonly property real targetW: sizes[sizeMode].width
     readonly property real targetH: sizes[sizeMode].height
 
-    property real bodyW: targetW
-    property real bodyH: targetH
-    Behavior on bodyW { SpringAnimation { spring: 3.0; damping: 0.55; epsilon: 0.2 } }
-    Behavior on bodyH { SpringAnimation { spring: win.notch ? 2.5 : 3.2; damping: win.notch ? 0.45 : 0.5; mass: win.notch ? 1.15 : 1.0; epsilon: 0.2 } }
+    property real bodyW: introing ? introW : targetW
+    property real bodyH: introing ? introH : targetH
+    Behavior on bodyW { enabled: !win.introing; SpringAnimation { spring: 3.0; damping: 0.55; epsilon: 0.2 } }
+    Behavior on bodyH { enabled: !win.introing; SpringAnimation { spring: win.notch ? 2.5 : 3.2; damping: win.notch ? 0.45 : 0.5; mass: win.notch ? 1.15 : 1.0; epsilon: 0.2 } }
 
     readonly property real hideOffset: shown ? 0 : -(bodyH + 40)
     property real dy: hideOffset
-    Behavior on dy { NumberAnimation { duration: 340; easing.type: win.shown ? Easing.OutCubic : Easing.InCubic } }
+    Behavior on dy { enabled: !win.introing; NumberAnimation { duration: 340; easing.type: win.shown ? Easing.OutCubic : Easing.InCubic } }
     readonly property bool settledHidden: !shown && dy <= hideOffset + 0.5
 
     // Platz für Schatten (Notch: mehr bei hartem Schatten / Leuchten)
@@ -403,6 +455,7 @@ Window {
             width: win.bodyW
             height: win.bodyH
             clip: true
+            opacity: win.contentK
             // Neon: Inhalt leuchtet; Aero: feiner Textschatten
             layer.enabled: win.ds.contentFx !== ""
             layer.effect: MultiEffect {
@@ -430,6 +483,7 @@ Window {
                 strength: win.cfg.glassIntensity !== undefined ? win.cfg.glassIntensity : 0.7
                 pulse: win.cfg.glassPulse !== false && win.cfg.audioReactive !== false
                 level: audio.level
+                bands: audio.bands
                 weatherCode: win.wx.code !== undefined ? win.wx.code : 0
                 isDay: win.wx.isDay !== false
                 running: win.visible
@@ -449,8 +503,7 @@ Window {
                 onWheel: (ev) => win.wheelTab(ev)
             }
 
-            // ---------------------------------------------- Kompakt: Uhr (+ Wetter)
-            // Aufbau je nach Design (ds.compact): plain | chips (Material) | badge (One UI)
+            // ---------------------------------------------- Kompakt: Uhr (+ Wetter/Timer), Clay-Kapsel
             // | taskbar (Fluent: Uhrzeit über Datum) | box (Neo-Brutal: Uhr in Box)
             Morph {
                 id: idleBox
@@ -459,87 +512,10 @@ Window {
                 y: (win.bodyH - height) / 2
                 width: win.sizes["idle"].width
                 height: 38
-                readonly property string cv: win.ds.compact
-                readonly property bool swap: (cv === "badge" || cv === "taskbar") && win.idleWeather
 
-                // Material: Uhr und Wetter in Tonal-Chips
-                Rectangle {
-                    visible: idleBox.cv === "chips"
-                    x: idleClock.x - 10
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: idleClock.width + 20
-                    height: 28
-                    radius: 14
-                    color: Qt.rgba(win.red.r, win.red.g, win.red.b, 0.30)
-                }
-                Rectangle {
-                    visible: idleBox.cv === "chips" && win.idleWeather
-                    x: idleWx.x - 9
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: idleWx.width + 18
-                    height: 28
-                    radius: 14
-                    color: Qt.rgba(win.red.r, win.red.g, win.red.b, 0.16)
-                }
-                // IndyBot: Roboter-Logo in der Mitte (nur Zeit: links), schwebt leicht auf und ab,
-                // dahinter ein Schein, der langsam zwischen Orange und Blau wechselt
-                Item {
-                    id: botLogo
-                    visible: idleBox.cv === "bot" && !!win.ds.logo
-                    width: 26
-                    height: 26
-                    x: win.idleWeather ? (idleBox.width - width) / 2 : 14
-                    y: (idleBox.height - height) / 2 + bob
-                    property real bob: 0
-                    property real swing: 0
-                    SequentialAnimation on bob {
-                        running: botLogo.visible && win.shown
-                        loops: Animation.Infinite
-                        NumberAnimation { from: -1.2; to: 1.2; duration: 1500; easing.type: Easing.InOutSine }
-                        NumberAnimation { from: 1.2; to: -1.2; duration: 1500; easing.type: Easing.InOutSine }
-                    }
-                    SequentialAnimation on swing {
-                        running: botLogo.visible && win.shown
-                        loops: Animation.Infinite
-                        NumberAnimation { from: 0; to: 1; duration: 2600; easing.type: Easing.InOutSine }
-                        NumberAnimation { from: 1; to: 0; duration: 2600; easing.type: Easing.InOutSine }
-                    }
-                    readonly property color c1: win.red
-                    readonly property color c2: win.ds.accent2 ? win.ds.accent2 : win.red
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: 34
-                        height: 34
-                        radius: 17
-                        scale: 0.86 + 0.14 * botLogo.swing
-                        color: Qt.rgba(botLogo.c1.r + (botLogo.c2.r - botLogo.c1.r) * botLogo.swing,
-                                       botLogo.c1.g + (botLogo.c2.g - botLogo.c1.g) * botLogo.swing,
-                                       botLogo.c1.b + (botLogo.c2.b - botLogo.c1.b) * botLogo.swing, 0.24)
-                    }
-                    Image {
-                        anchors.fill: parent
-                        source: win.ds.logo ? Qt.resolvedUrl("components/" + win.ds.logo) : ""
-                        sourceSize: Qt.size(64, 64)
-                        smooth: true
-                        mipmap: true
-                        asynchronous: true
-                    }
-                }
-                // Neo-Brutal: Uhr in dunkler Box
-                Rectangle {
-                    visible: idleBox.cv === "box"
-                    x: idleClock.x - 8
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: idleClock.width + 16
-                    height: 26
-                    radius: 4
-                    color: win.fg
-                    rotation: win.ds.tilt
-                }
                 // Clay (dome): Uhr & Wetter in vertiefter Kapsel – oben Schlagschatten,
                 // unten helle Kante, wie in weiche Knete gedrückt
                 Rectangle {
-                    visible: idleBox.cv === "dome"
                     anchors.centerIn: parent
                     width: idleBox.width - 8
                     height: 30
@@ -556,79 +532,63 @@ Window {
 
                 DotText {
                     id: idleClock
-                    // nur Zeit: mittig; mit Wetter links (bzw. rechts bei One UI)
-                    x: !win.idleWeather ? (idleBox.width - width) / 2 + (idleBox.cv === "bot" ? 12 : 0)
-                       : (idleBox.swap ? idleBox.width - width - 18 : (idleBox.cv === "dome" ? 26 : (idleBox.cv === "chips" || idleBox.cv === "box" ? 22 : 20)))
+                    // nur Zeit: mittig; mit Wetter links
+                    x: !win.idleWeather ? (idleBox.width - width) / 2 : 26
                     Behavior on x { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: !(idleBox.cv === "taskbar" && win.idleWeather)
                     text: win.hhmm
                     cursor: true
-                    dot: win.ds.clockSize > 15 ? 2.6 : 2.3
-                    color: idleBox.cv === "box" ? win.bg : win.fg
-                    rotation: idleBox.cv === "box" ? win.ds.tilt : 0
+                    dot: 2.3
+                    color: win.fg
                     highlight: win.now.getSeconds() % 2 === 0 ? [2] : []
                     highlightColor: win.red
                     animate: win.dotAnim
                 }
-                // Fluent: Uhrzeit über Datum wie in der Windows-Taskleiste
-                Column {
-                    visible: idleBox.cv === "taskbar" && win.idleWeather
-                    anchors.right: parent.right
-                    anchors.rightMargin: 16
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: -1
-                    Text {
-                        anchors.right: parent.right
-                        text: win.hhmm
-                        color: win.fg
-                        font.pixelSize: 12
-                        font.weight: Font.DemiBold
-                        font.family: win.numFont
-                    }
-                    Text {
-                        anchors.right: parent.right
-                        text: Qt.formatDate(win.now, "dd.MM.yyyy")
-                        color: win.fg2
-                        font.pixelSize: 10
-                        font.family: win.uiFont
-                    }
-                }
                 Row {
                     id: idleWx
-                    anchors.right: idleBox.swap ? undefined : parent.right
+                    anchors.right: parent.right
                     anchors.rightMargin: 18
-                    anchors.left: idleBox.swap ? parent.left : undefined
-                    anchors.leftMargin: idleBox.cv === "badge" ? 6 : 16
+                    anchors.left: parent.left
+                    anchors.leftMargin: 16
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 8
                     opacity: win.idleWeather ? 1 : 0
                     visible: opacity > 0
                     Behavior on opacity { NumberAnimation { duration: 220 } }
-                    // One UI: Wetter-Icon im farbigen Kreis
                     Item {
-                        width: idleBox.cv === "badge" ? 28 : 16
+                        width: 16
                         height: width
                         anchors.verticalCenter: parent.verticalCenter
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: width / 2
-                            visible: idleBox.cv === "badge"
-                            color: win.red
-                        }
+                        visible: !win.timerIdle
                         DotIcon {
                             anchors.centerIn: parent
-                            name: D.weather(win.wx.code, win.wx.isDay)
-                            size: idleBox.cv === "badge" ? 15 : 16
-                            color: idleBox.cv === "badge" ? win.onAccent : win.fg
+                            name: D.weatherName(win.wx.code, win.wx.isDay)
+                            size: 16
+                            color: win.fg
                         }
+                    }
+                    DotIcon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: win.timerIdle
+                        name: "timer"
+                        size: 16
+                        color: win.fg
                     }
                     DotText {
                         anchors.verticalCenter: parent.verticalCenter
+                        visible: !win.timerIdle
                         text: win.wx.ok ? win.wx.temp + "°" : "--°"
-                        dot: idleBox.cv === "badge" ? 2.6 : 2.3
+                        dot: 2.3
                         color: win.fg
                         animate: win.dotAnim
+                    }
+                    DotText {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: win.timerIdle
+                        text: win.fmtDur(timer.state ? timer.state.remaining : 0)
+                        dot: 2.3
+                        color: win.red
+                        animate: false
                     }
                 }
             }

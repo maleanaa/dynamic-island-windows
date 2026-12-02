@@ -69,15 +69,28 @@ $setup = Join-Path $Src "dist\DynamicIsland-Setup.exe"
 if (-not (Test-Path $setup)) { throw "dist\DynamicIsland-Setup.exe fehlt - Inno Setup 6 installiert?" }
 
 # ------------------------------------------------------------ GitHub Release
-if (-not $Notes) { $Notes = "Dynamic Island v$Version" }
-$Notes = $Notes.Replace('"', '')
+if (-not $Notes) {
+    # Commit-Titel seit dem vorherigen Tag als Release-Notes
+    $tags = @(cmd /c "git tag --sort=-v:refname 2>nul" | Where-Object { $_ -match '^v\d+\.\d+\.\d+$' })
+    $prev = if ($tags.Count -gt 1) { $tags[1].Trim() } else { "" }
+    if ($prev) {
+        $log = (cmd /c "git log $prev..HEAD --pretty=tformat:%s --no-merges 2>nul" | Out-String)
+        $lines = @($log -split "`r?`n" | Where-Object { $_.Trim() -ne "" } | Select-Object -First 15 |
+                  ForEach-Object { "- " + $_.Trim() })
+        $Notes = "## Was ist neu`n`n" + ($lines -join "`n")
+    } else {
+        $Notes = "Dynamic Island v$Version"
+    }
+}
+$notesFile = Join-Path $env:TEMP "di-release-notes.md"
+[IO.File]::WriteAllText($notesFile, $Notes, [Text.UTF8Encoding]::new($false))
 Say "GitHub Release v$Version wird erstellt"
 cmd /c "gh release view v$Version --repo $repo >nul 2>&1"
 if ($LASTEXITCODE -eq 0) {
     Warn "Release v$Version existiert - Asset wird ersetzt"
     cmd /c "gh release upload v$Version `"$setup`" --repo $repo --clobber 2>&1"
 } else {
-    cmd /c "gh release create v$Version `"$setup`" --repo $repo --title `"Dynamic Island v$Version`" --notes `"$Notes`" 2>&1"
+    cmd /c "gh release create v$Version `"$setup`" --repo $repo --title `"Dynamic Island v$Version`" --notes-file `"$notesFile`" 2>&1"
 }
 if ($LASTEXITCODE -ne 0) { throw "gh release fehlgeschlagen" }
 

@@ -115,6 +115,9 @@ Item {
             }
             border.width: page.host.cardBorderW
             border.color: page.host.line
+            property real liftY: 0
+            Behavior on liftY { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+            transform: Translate { y: liftY }
 
             Rectangle {
                 id: dotMark
@@ -150,7 +153,7 @@ Item {
                 Behavior on opacity { NumberAnimation { duration: 150 } }
                 onClicked: notes.remove(card.nid)
             }
-            HoverHandler { id: cardHover }
+            HoverHandler { id: cardHover; onHoveredChanged: card.liftY = hovered ? -2.5 : 0 }
         }
     }
 }

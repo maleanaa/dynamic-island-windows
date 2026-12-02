@@ -1,0 +1,32 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  syntax:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Python-Syntax pruefen
+        run: python -m compileall -q app
+
+      - name: PySide6 installieren (fuer qmllint)
+        run: pip install PySide6
+
+      - name: QML-Lint
+        shell: pwsh
+        run: |
+          $fail = $false
+          Get-ChildItem -Recurse app\qml -Filter *.qml | ForEach-Object {
+            & pyside6-qmllint $_.FullName 2>&1 | Out-String | Write-Host
+            if ($LASTEXITCODE -ne 0) { $fail = $true }
+          }
+          if ($fail) { exit 1 }

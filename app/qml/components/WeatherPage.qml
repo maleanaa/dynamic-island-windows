@@ -1,5 +1,5 @@
 import QtQuick
-import "DotIcons.js" as D
+import "Icons.js" as D
 
 // Wetter (Nothing-Stil): Punkt-Icons und Punkt-Ziffern
 Item {
@@ -26,7 +26,7 @@ Item {
             spacing: 14
             DotIcon {
                 anchors.verticalCenter: parent.verticalCenter
-                name: D.weather(page.wx.code, page.wx.isDay)
+                name: D.weatherName(page.wx.code, page.wx.isDay)
                 size: 50
                 color: page.host.fg
             }
@@ -132,6 +132,10 @@ Item {
                 }
                 border.width: page.host.cardBorderW
                 border.color: page.host.line
+                property real liftY: 0
+                Behavior on liftY { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                transform: Translate { y: dayCard.liftY }
+                HoverHandler { onHoveredChanged: dayCard.liftY = hovered ? -2.5 : 0 }
 
                 Row {
                     anchors.fill: parent
@@ -146,7 +150,7 @@ Item {
                                 anchors.centerIn: parent
                                 spacing: 6
                                 NLabel { anchors.horizontalCenter: parent.horizontalCenter; mono: page.host.mono; text: modelData.day; color: index === 0 ? page.host.red : page.host.fg2 }
-                                DotIcon { anchors.horizontalCenter: parent.horizontalCenter; name: D.weather(modelData.code, true); size: 16; color: page.host.fg }
+                                DotIcon { anchors.horizontalCenter: parent.horizontalCenter; name: D.weatherName(modelData.code, true); size: 16; color: page.host.fg }
                                 DotText { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.max + "/" + modelData.min; dot: 1.5; color: page.host.fg2; animate: false }
                             }
                         }
@@ -167,6 +171,10 @@ Item {
                 }
                 border.width: page.host.cardBorderW
                 border.color: page.host.line
+                property real liftY: 0
+                Behavior on liftY { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                transform: Translate { y: hourCard.liftY }
+                HoverHandler { onHoveredChanged: hourCard.liftY = hovered ? -2.5 : 0 }
 
                 Row {
                     anchors.fill: parent
@@ -182,7 +190,7 @@ Item {
                                 anchors.centerIn: parent
                                 spacing: 4
                                 NLabel { anchors.horizontalCenter: parent.horizontalCenter; mono: page.host.mono; text: modelData.time || ""; color: page.host.fg3; font.pixelSize: 8 }
-                                DotIcon { anchors.horizontalCenter: parent.horizontalCenter; name: D.weather(modelData.code, modelData.isDay !== false); size: 15; color: page.host.fg }
+                                DotIcon { anchors.horizontalCenter: parent.horizontalCenter; name: D.weatherName(modelData.code, modelData.isDay !== false); size: 15; color: page.host.fg }
                                 DotText {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     text: (modelData.precip !== undefined ? modelData.precip : 0) + "%"

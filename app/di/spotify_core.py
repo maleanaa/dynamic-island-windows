@@ -21,6 +21,11 @@ import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
+try:
+    from .net import urlopen
+except ImportError:  # standalone Nutzung ohne Paketkontext
+    from net import urlopen
+
 REDIRECT_PORT = 8898
 REDIRECT_URI = f"http://127.0.0.1:{REDIRECT_PORT}/callback"
 SCOPES = "user-library-read user-library-modify"
@@ -94,7 +99,7 @@ class SpotifyClient:
         elif method in ("PUT", "DELETE", "POST"):
             body = b""
         req = urllib.request.Request(url, data=body, method=method, headers=hdrs)
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with urlopen(req, timeout=timeout) as r:
             raw = r.read()
             return json.loads(raw) if raw else None
 

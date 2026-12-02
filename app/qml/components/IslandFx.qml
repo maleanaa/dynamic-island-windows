@@ -22,6 +22,7 @@ Item {
     property real strength: 0.7
     property bool pulse: false
     property real level: 0
+    property var bands: [0, 0, 0]
     clip: true
     visible: kind !== ""
 
@@ -112,8 +113,9 @@ Item {
                 id: blob
                 required property int index
                 property real t: 0
-                // Audio-Pegel 0..1 (nur wenn fx.pulse aktiv)
+                // Audio-Pegel 0..1 (nur wenn fx.pulse aktiv); Bass treibt den Squash extra
                 readonly property real beat: fx.pulse ? fx.level : 0
+                readonly property real bass: fx.pulse && fx.bands.length > 0 ? fx.bands[0] : 0
                 width: fx.width * (index === 0 ? 1.2 : 0.85)
                 height: fx.height * 2.6
                 radius: width / 2
@@ -125,8 +127,8 @@ Item {
                 transform: Scale {
                     origin.x: blob.width / 2
                     origin.y: blob.height / 2
-                    xScale: 1 + blob.beat * 0.12
-                    yScale: 1 - blob.beat * 0.10
+                    xScale: 1 + blob.beat * 0.10 + blob.bass * 0.07
+                    yScale: 1 - blob.beat * 0.08 - blob.bass * 0.06
                 }
                 x: -width * 0.8 + t * (fx.width * 2.0)
                 y: -fx.height * 0.8 + t * (fx.height * 0.5)

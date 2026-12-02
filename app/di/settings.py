@@ -8,7 +8,6 @@ CONFIG_DIR = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "d
 CONFIG_FILE = os.path.join(CONFIG_DIR, "config.json")
 
 DEFAULTS = {
-    "shape": "pill",           # pill | notch
     "accent": "#7357C8",       # Clay-Violett
     "cover": "dots",           # dots (Punktraster) | square | vinyl
     "clock24": True,
@@ -19,7 +18,7 @@ DEFAULTS = {
     "design": "clay",          # einzige Designidentität
     "tintFromCover": True,     # Clay-Akzente reagieren auf die Farben des Musik-Covers
     "audioReactive": True,     # Fortschrittsbalken als Audio-Welle + Clay-Oberfläche reagiert auf Pegel
-    "idleView": "weather",     # Daueranzeige: weather | time | school | schooltime (Musik hat immer Vorrang)
+    "idleView": "weather",     # Daueranzeige: weather | time | school | schooltime | timer (Musik hat immer Vorrang)
     "showLyrics": True,        # Songtext im Medien-Tab (LRCLIB)
     "hotkey": "Strg+Umschalt+Leertaste",   # Island ein-/ausblenden (leer = aus)
     "updateRepo": "maleanaa/dynamic-island-windows",   # GitHub-Repo für Updates: owner/name oder URL
@@ -49,7 +48,7 @@ class Settings(QObject):
                 self._data["design"] = "clay"
                 if not self._data.get("accent") or self._data.get("accent", "").lower() == "#d71921":
                     self._data["accent"] = "#7357C8"
-                for obsolete in ("theme", "glassA", "glassB", "glassFx", "glassIntensity", "glassGlow", "glassPulse", "profiles"):
+                for obsolete in ("theme", "shape", "glassA", "glassB", "glassFx", "glassIntensity", "glassGlow", "glassPulse", "profiles"):
                     self._data.pop(obsolete, None)
         except FileNotFoundError:
             pass

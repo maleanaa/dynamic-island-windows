@@ -49,13 +49,13 @@ $vpy = "$Dst\venv\Scripts\python.exe"
 $depsOk = "$Dst\.deps-ok"
 $needPip = $true
 if ((Test-Path $depsOk) -and (Test-Path $vpy)) {
-    & $vpy -c "import PySide6, psutil, pyaudiowpatch, winrt.windows.media.control, winrt.windows.storage.streams" 2>$null
+    & $vpy -c "import PySide6, psutil, pyaudiowpatch, certifi, winrt.windows.media.control, winrt.windows.storage.streams" 2>$null
     if ($LASTEXITCODE -eq 0) { $needPip = $false }
 }
 if ($needPip) {
     Say "Pakete installieren (PySide6, psutil, Audio-Loopback, Windows-Medien-API)"
     & $vpy -m pip install --upgrade pip --quiet
-    & $vpy -m pip install --upgrade --quiet PySide6 psutil pyaudiowpatch `
+    & $vpy -m pip install --upgrade --quiet PySide6 psutil pyaudiowpatch certifi `
         winrt-runtime winrt-Windows.Foundation winrt-Windows.Foundation.Collections `
         winrt-Windows.Media.Control winrt-Windows.Storage.Streams
     New-Item -ItemType File -Force -Path $depsOk | Out-Null
@@ -110,7 +110,7 @@ foreach ($t in $targets) {
     $l.TargetPath = "$Dst\venv\Scripts\pythonw.exe"
     $l.Arguments = "`"$Dst\app\dynamic_island.py`""
     $l.WorkingDirectory = "$Dst\app"
-    $l.Description = "Dynamic Island (Nothing-Design)"
+    $l.Description = "Dynamic Island (Clay)"
     $l.Save()
 }
 

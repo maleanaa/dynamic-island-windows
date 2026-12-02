@@ -182,7 +182,7 @@ Window {
                 }
                 NSlider {
                     width: parent.width; mono: sw.mono; fg: sw.fg; dim: sw.dim; accent: sw.red
-                    label: "Größe"; from: 0.8; to: 1.4; step: 0.05
+                    label: "Größe"; from: 0.7; to: 1.5; step: 0.05
                     value: sw.cfg.scale !== undefined ? sw.cfg.scale : 1.0
                     onMoved: (v) => islandSettings.set("scale", v)
                 }
@@ -313,7 +313,8 @@ Window {
                 NSegmented {
                     width: parent.width; mono: sw.mono; fg: sw.fg; bg: sw.bg; line: sw.line
                     options: [{ key: "weather", label: "Zeit+Wetter" }, { key: "time", label: "Nur Zeit" },
-                              { key: "school", label: "Stundenplan" }, { key: "schooltime", label: "Plan+Zeit" }]
+                              { key: "school", label: "Stundenplan" }, { key: "schooltime", label: "Plan+Zeit" },
+                              { key: "timer", label: "Timer" }]
                     current: sw.cfg.idleView || "weather"
                     onPicked: (k) => islandSettings.set("idleView", k)
                 }
